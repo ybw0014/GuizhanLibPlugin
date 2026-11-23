@@ -8,12 +8,14 @@ import net.guizhanss.minecraft.guizhanlib.config.ConfigManager;
 import net.guizhanss.minecraft.guizhanlib.gugu.localization.MinecraftLocalization;
 import net.guizhanss.minecraft.guizhanlib.updater.GuizhanUpdater;
 import net.guizhanss.minecraft.guizhanlib.updater.universal.v2.UniversalUpdater;
+import net.guizhanss.guizhanlib.minecraft.utils.ChatUtil;
 import org.bstats.bukkit.Metrics;
 import org.bstats.charts.DrilldownPie;
 import org.bstats.charts.SimplePie;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
+import java.text.MessageFormat;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.logging.Level;
@@ -62,7 +64,8 @@ public class GuizhanLib extends AbstractAddon {
     }
 
     public static void log(@Nonnull Level level, @Nonnull Throwable throwable, @Nonnull String message, @Nullable Object... args) {
-        inst().getPluginLogger().logThrowable(level, () -> message, throwable);
+        // mirror guizhanlib 2.5 semantics: format args once, then log with the throwable (bypasses Logger's second MessageFormat pass)
+        inst().getPluginLogger().getLogger().log(level, ChatUtil.color(MessageFormat.format(message, args)), throwable);
     }
 
     @Override
