@@ -13,6 +13,7 @@ import org.bstats.charts.DrilldownPie;
 import org.bstats.charts.SimplePie;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.logging.Level;
@@ -53,6 +54,15 @@ public class GuizhanLib extends AbstractAddon {
     @Nonnull
     private static GuizhanLib inst() {
         return getInstance();
+    }
+
+    // static AbstractAddon.log was removed in guizhanlib 3.x; keep a same-signature shim so call sites stay unchanged
+    public static void log(@Nonnull Level level, @Nonnull String message, @Nullable Object... args) {
+        inst().getPluginLogger().log(level, () -> message, args);
+    }
+
+    public static void log(@Nonnull Level level, @Nonnull Throwable throwable, @Nonnull String message, @Nullable Object... args) {
+        inst().getPluginLogger().logThrowable(level, () -> message, throwable);
     }
 
     @Override

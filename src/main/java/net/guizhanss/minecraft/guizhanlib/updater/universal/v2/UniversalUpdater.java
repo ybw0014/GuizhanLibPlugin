@@ -25,6 +25,7 @@ public final class UniversalUpdater {
     }
 
     public void start() {
-        GuizhanLib.getScheduler().runAsync(new UniversalUpdaterTask(this));
+        var plugin = GuizhanLib.getInstance();
+        plugin.getServer().getScheduler().runTaskAsynchronously(plugin, new UniversalUpdaterTask(this));
     }
 }
