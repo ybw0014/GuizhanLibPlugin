@@ -2,9 +2,8 @@ package net.guizhanss.minecraft.guizhanlib.gugu.localization;
 
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
-import net.guizhanss.minecraft.guizhanlib.GuizhanLib;
-import org.bukkit.Bukkit;
 
+import javax.annotation.ParametersAreNonnullByDefault;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileInputStream;
@@ -30,7 +29,8 @@ import java.util.logging.Logger;
  *
  * @author ybw0014
  */
-public final class LocalizationLoader {
+@ParametersAreNonnullByDefault
+final class LocalizationLoader {
 
     private static final Gson GSON = new Gson();
     private static final HttpClient HTTP_CLIENT = HttpClient.newBuilder()
@@ -42,12 +42,12 @@ public final class LocalizationLoader {
     private final String fullVersion;
     private final File localeFile;
 
-    public LocalizationLoader() {
-        logger = GuizhanLib.getInstance().getLogger();
-        fullVersion = Bukkit.getServer().getMinecraftVersion();
+    public LocalizationLoader(Logger logger, String fullVersion, File dataFolder) {
+        this.logger = logger;
+        this.fullVersion = fullVersion;
 
         // create minecraft-lang folder if not exists
-        File langFolder = new File(GuizhanLib.getInstance().getDataFolder(), "minecraft-lang");
+        File langFolder = new File(dataFolder, "minecraft-lang");
         if (!langFolder.exists()) {
             boolean created = langFolder.mkdirs();
             if (!created && !langFolder.exists()) {
@@ -55,13 +55,13 @@ public final class LocalizationLoader {
             }
         }
 
-        localeFile = new File(GuizhanLib.getInstance().getDataFolder(), "minecraft-lang/" + fullVersion + ".json");
+        localeFile = new File(dataFolder, "minecraft-lang/" + fullVersion + ".json");
 
         prepareFile();
         loadFile();
     }
 
-    public Map<String, String> getResult() {
+    Map<String, String> getResult() {
         return Collections.unmodifiableMap(lang);
     }
 
@@ -94,11 +94,10 @@ public final class LocalizationLoader {
                     throw new RuntimeException("HTTP status " + status);
                 }
             }
-        } catch (InterruptedException ie) {
-            Thread.currentThread().interrupt();
-            logger.log(Level.SEVERE, "下载过程中线程被中断，尝试使用备用本地化文件", ie);
-            prepareBackupFile();
         } catch (Exception e) {
+            if (e instanceof InterruptedException) {
+                Thread.currentThread().interrupt();
+            }
             logger.log(Level.SEVERE, "加载 Minecraft 本地化资源时发生错误，尝试备用方案", e);
             logger.log(Level.INFO, () -> "你可以手动下载本地化文件并放置到指定位置，以供插件下次加载时直接使用。");
             logger.log(Level.INFO, () -> "下载链接: " + remoteUrl);
@@ -119,17 +118,23 @@ public final class LocalizationLoader {
 
             // 年份版本
             if (majorVersion >= 26) {
-                int yearVersion = majorVersion;
-                while (yearVersion >= 26) {
-                    String versionToTry = yearVersion + ".1";
-                    final String filename = "/minecraft-lang/" + versionToTry + "/zh_cn.json";
-                    input = GuizhanLib.getInstance().getClass().getResourceAsStream(filename);
-                    if (input != null) {
-                        saveToFile(input);
-                        loadedVersion = versionToTry;
-                        break;
+                int mcYear = majorVersion;
+                int startMinor = Math.max(minorVersion, 1);
+
+                outer:
+                while (mcYear >= 26) {
+                    for (int m = startMinor; m >= 1; m--) {
+                        String versionToTry = mcYear + "." + m;
+                        final String filename = "/minecraft-lang/" + versionToTry + "/zh_cn.json";
+                        input = LocalizationLoader.class.getResourceAsStream(filename);
+                        if (input != null) {
+                            saveToFile(input);
+                            loadedVersion = versionToTry;
+                            break outer;
+                        }
                     }
-                    yearVersion--;
+                    startMinor = 3;
+                    mcYear--;
                 }
 
                 if (loadedVersion == null) {
@@ -142,7 +147,7 @@ public final class LocalizationLoader {
                 int mcVersion = (majorVersion == 1) ? minorVersion : 21;
                 while (mcVersion >= 18) {
                     final String filename = "/minecraft-lang/1." + mcVersion + "/zh_cn.json";
-                    input = GuizhanLib.getInstance().getClass().getResourceAsStream(filename);
+                    input = LocalizationLoader.class.getResourceAsStream(filename);
                     if (input != null) {
                         saveToFile(input);
                         loadedVersion = "1." + mcVersion;
@@ -173,13 +178,7 @@ public final class LocalizationLoader {
         }
 
         try (InputStream in = inputStream; FileOutputStream output = new FileOutputStream(localeFile)) {
-            byte[] data = new byte[1024];
-            int read;
-
-            while ((read = in.read(data, 0, data.length)) != -1) {
-                output.write(data, 0, read);
-            }
-            output.flush();
+            in.transferTo(output);
         }
     }
 

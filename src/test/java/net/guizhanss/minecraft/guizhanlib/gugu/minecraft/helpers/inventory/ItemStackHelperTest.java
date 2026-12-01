@@ -1,6 +1,6 @@
 package net.guizhanss.minecraft.guizhanlib.gugu.minecraft.helpers.inventory;
 
-import be.seeseemelk.mockbukkit.MockBukkit;
+import org.mockbukkit.mockbukkit.MockBukkit;
 import net.guizhanss.minecraft.guizhanlib.GuizhanLib;
 import net.guizhanss.minecraft.guizhanlib.gugu.minecraft.helpers.MaterialHelper;
 import org.bukkit.Material;

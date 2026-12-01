@@ -1,6 +1,6 @@
 package net.guizhanss.minecraft.guizhanlib.gugu.minecraft.helpers;
 
-import be.seeseemelk.mockbukkit.MockBukkit;
+import org.mockbukkit.mockbukkit.MockBukkit;
 import net.guizhanss.minecraft.guizhanlib.GuizhanLib;
 import org.bukkit.Material;
 import org.junit.jupiter.api.AfterAll;
