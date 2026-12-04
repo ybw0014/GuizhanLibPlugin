@@ -1,25 +1,11 @@
 package net.guizhanss.minecraft.guizhanlib.config;
 
-import org.bukkit.command.Command;
-import org.bukkit.command.CommandSender;
-import org.bukkit.configuration.file.FileConfiguration;
-import org.bukkit.generator.BiomeProvider;
-import org.bukkit.generator.ChunkGenerator;
-import org.bukkit.plugin.Plugin;
-import org.bukkit.plugin.PluginDescriptionFile;
-import org.bukkit.plugin.PluginLoader;
-import org.bukkit.plugin.java.JavaPluginLoader;
-import org.bukkit.Server;
-import org.bukkit.plugin.PluginBase;
+import static org.junit.jupiter.api.Assertions.*;
 
 import io.papermc.paper.plugin.configuration.PluginMeta;
 import io.papermc.paper.plugin.lifecycle.event.LifecycleEventManager;
-
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
-
-import java.io.InputStream;
 import java.io.File;
+import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.PosixFilePermission;
@@ -27,8 +13,18 @@ import java.util.List;
 import java.util.Set;
 import java.util.logging.Logger;
 import net.guizhanss.minecraft.guizhanlib.config.migration.AbstractConfigMigrator;
-
-import static org.junit.jupiter.api.Assertions.*;
+import org.bukkit.Server;
+import org.bukkit.command.Command;
+import org.bukkit.command.CommandSender;
+import org.bukkit.configuration.file.FileConfiguration;
+import org.bukkit.generator.BiomeProvider;
+import org.bukkit.generator.ChunkGenerator;
+import org.bukkit.plugin.Plugin;
+import org.bukkit.plugin.PluginBase;
+import org.bukkit.plugin.PluginDescriptionFile;
+import org.bukkit.plugin.PluginLoader;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 class UpdaterConfigStoreTest {
     @TempDir Path directory;
@@ -51,10 +47,12 @@ class UpdaterConfigStoreTest {
         assertTrue(seeded.contains("from builds owner/repo:master"));
         assertTrue(store.seedCheckOnly("key", null));
         assertEquals(seeded, Files.readString(file));
-        assertEquals(new UpdaterConfigStore.Policy(true, false), store.snapshot().records().get("key"));
+        assertEquals(
+                new UpdaterConfigStore.Policy(true, false), store.snapshot().records().get("key"));
         assertTrue(store.set(true, null, UpdaterConfigStore.Switch.ENABLED, false));
         assertFalse(store.snapshot().enabled());
-        assertEquals(new UpdaterConfigStore.Policy(true, false), store.snapshot().records().get("key"));
+        assertEquals(
+                new UpdaterConfigStore.Policy(true, false), store.snapshot().records().get("key"));
         assertTrue(store.set(false, "key", UpdaterConfigStore.Switch.DOWNLOAD, true));
         assertTrue(store.snapshot().records().get("key").download());
     }
@@ -74,7 +72,9 @@ class UpdaterConfigStoreTest {
         String before = Files.readString(file);
         assertTrue(store.applyMapping("old%2Dkey", "slug1", "other"));
         assertEquals(before, Files.readString(file));
-        assertEquals(new UpdaterConfigStore.Policy(false, true), store.snapshot().records().get("slug1"));
+        assertEquals(
+                new UpdaterConfigStore.Policy(false, true),
+                store.snapshot().records().get("slug1"));
         // a mapping without an existing legacy entry creates nothing
         assertTrue(store.applyMapping("other", "slug2", "x"));
         assertFalse(store.snapshot().records().containsKey("slug2"));
@@ -83,8 +83,9 @@ class UpdaterConfigStoreTest {
     @Test
     void newerSchemaIsReadOnly() throws Exception {
         Path file = directory.resolve("updater.yml");
-        String content = "schema-version: 3\nenabled: true\ndownload: true\n"
-            + "projects:\n  key:\n    enabled: true\n    download: false\n";
+        String content =
+                "schema-version: 3\nenabled: true\ndownload: true\n"
+                        + "projects:\n  key:\n    enabled: true\n    download: false\n";
         Files.writeString(file, content);
         var ro = UpdaterConfigStore.open(fakePlugin(directory), file);
         assertEquals(AbstractConfigMigrator.Result.READ_ONLY, ro.getMigrationStatus());
@@ -92,7 +93,8 @@ class UpdaterConfigStoreTest {
         assertFalse(ro.set(true, null, UpdaterConfigStore.Switch.ENABLED, false));
         assertFalse(ro.seedCheckOnly("key2", null));
         assertFalse(ro.applyMapping("key", "slug", "x"));
-        assertEquals(new UpdaterConfigStore.Policy(true, false), ro.snapshot().records().get("key"));
+        assertEquals(
+                new UpdaterConfigStore.Policy(true, false), ro.snapshot().records().get("key"));
         assertEquals(content, Files.readString(file));
         // a read-only store still re-reads plainly on reload
         Files.writeString(file, content + "api:\n  token: tok\n");
@@ -102,7 +104,9 @@ class UpdaterConfigStoreTest {
 
     @Test
     void invalidValueIsUnavailable() throws Exception {
-        Files.writeString(directory.resolve("updater.yml"), "schema-version: 2\nprojects:\n  key:\n    enabled: 'nope'\n");
+        Files.writeString(
+                directory.resolve("updater.yml"),
+                "schema-version: 2\nprojects:\n  key:\n    enabled: 'nope'\n");
         var store = open();
         assertFalse(store.available());
         assertEquals(AbstractConfigMigrator.Result.OK, store.getMigrationStatus());
@@ -117,7 +121,9 @@ class UpdaterConfigStoreTest {
         String bytes = Files.readString(file);
         var permissions = Files.getPosixFilePermissions(directory);
         try {
-            Files.setPosixFilePermissions(directory, Set.of(PosixFilePermission.OWNER_READ, PosixFilePermission.OWNER_EXECUTE));
+            Files.setPosixFilePermissions(
+                    directory,
+                    Set.of(PosixFilePermission.OWNER_READ, PosixFilePermission.OWNER_EXECUTE));
             assertFalse(store.set(true, null, UpdaterConfigStore.Switch.ENABLED, false));
             assertSame(before, store.snapshot());
             assertEquals(bytes, Files.readString(file));
@@ -133,8 +139,10 @@ class UpdaterConfigStoreTest {
         assertTrue(store.snapshot().enabled());
         assertTrue(store.set(true, null, UpdaterConfigStore.Switch.ENABLED, false));
         assertFalse(store.snapshot().enabled());
-        Files.writeString(file, "schema-version: 2\napi:\n  base-url: https://example.com\n  token: tok\n"
-            + "  mc-version-filter: false\nenabled: true\n");
+        Files.writeString(
+                file,
+                "schema-version: 2\napi:\n  base-url: https://example.com\n  token: tok\n"
+                        + "  mc-version-filter: false\nenabled: true\n");
         store.reload();
         assertTrue(store.snapshot().enabled());
         assertEquals("https://example.com", store.getUpdaterBaseUrl());
@@ -166,12 +174,14 @@ class UpdaterConfigStoreTest {
         }
 
         @Override
-        public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+        public boolean onCommand(
+                CommandSender sender, Command command, String label, String[] args) {
             return false;
         }
 
         @Override
-        public List<String> onTabComplete(CommandSender sender, Command command, String label, String[] args) {
+        public List<String> onTabComplete(
+                CommandSender sender, Command command, String label, String[] args) {
             return null;
         }
 

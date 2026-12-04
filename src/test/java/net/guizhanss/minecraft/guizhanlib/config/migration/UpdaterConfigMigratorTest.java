@@ -1,13 +1,15 @@
 package net.guizhanss.minecraft.guizhanlib.config.migration;
 
-import org.bukkit.configuration.file.YamlConfiguration;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
-
-import static org.junit.jupiter.api.Assertions.*;
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 class UpdaterConfigMigratorTest {
     @TempDir Path dir;
@@ -22,8 +24,10 @@ class UpdaterConfigMigratorTest {
 
     @Test
     void migratesV1AndIsIdempotent() throws Exception {
-        assertEquals(AbstractConfigMigrator.Result.OK,
-            migrate("enable: false\nv2:\n  ybw0014-GuizhanLibPlugin-master: true\n  a.b-c-d: true\n"));
+        assertEquals(
+                AbstractConfigMigrator.Result.OK,
+                migrate(
+                        "enable: false\nv2:\n  ybw0014-GuizhanLibPlugin-master: true\n  a.b-c-d: true\n"));
         Path updater = dir.resolve("updater.yml");
         YamlConfiguration result = new YamlConfiguration();
         result.load(updater.toFile());

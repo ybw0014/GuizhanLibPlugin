@@ -1,10 +1,9 @@
 package net.guizhanss.minecraft.guizhanlib.gugu.minecraft.helpers.entity;
 
 import com.google.common.base.Preconditions;
+import javax.annotation.Nonnull;
 import lombok.experimental.UtilityClass;
 import org.bukkit.entity.Entity;
-
-import javax.annotation.Nonnull;
 
 /**
  * {@link Entity} 中文名称获取

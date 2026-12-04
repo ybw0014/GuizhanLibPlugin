@@ -1,13 +1,12 @@
 package net.guizhanss.minecraft.guizhanlib.i18n;
 
-import net.kyori.adventure.text.Component;
-
 import javax.annotation.Nonnull;
 import javax.annotation.ParametersAreNonnullByDefault;
+import net.kyori.adventure.text.Component;
 
 /**
- * A named translation argument: the value replaces the {@code %name%} placeholder
- * in the message template when the message is rendered.
+ * A named translation argument: the value replaces the {@code %name%} placeholder in the message
+ * template when the message is rendered.
  */
 @ParametersAreNonnullByDefault
 public final class GuizhanLibArgument {

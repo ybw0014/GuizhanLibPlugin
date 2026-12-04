@@ -1,19 +1,14 @@
 package net.guizhanss.minecraft.guizhanlib.config.migration;
 
-import org.bukkit.configuration.file.YamlConfiguration;
-
-import javax.annotation.Nonnull;
 import java.io.IOException;
 import java.nio.file.Path;
+import javax.annotation.Nonnull;
+import org.bukkit.configuration.file.YamlConfiguration;
 
-/**
- * Migrates {@code config.yml}.
- */
+/** Migrates {@code config.yml}. */
 public final class MainConfigMigrator extends AbstractConfigMigrator {
 
-    /**
-     * Current config.yml schema version.
-     */
+    /** Current config.yml schema version. */
     public static final int SCHEMA_VERSION = 2;
 
     public MainConfigMigrator() {
@@ -26,9 +21,9 @@ public final class MainConfigMigrator extends AbstractConfigMigrator {
     }
 
     /**
-     * Conditionally rewrites the legacy keys: only a boolean {@code auto-update}
-     * is split into the object form (a section-form v1 layout is left intact),
-     * and a blank {@code updater.lang} must not produce a {@code lang} key.
+     * Conditionally rewrites the legacy keys: only a boolean {@code auto-update} is split into the
+     * object form (a section-form v1 layout is left intact), and a blank {@code updater.lang} must
+     * not produce a {@code lang} key.
      */
     private void migrateLegacyKeys(YamlConfiguration config) {
         Object old = config.get("auto-update");
@@ -40,11 +35,13 @@ public final class MainConfigMigrator extends AbstractConfigMigrator {
         Object lang = config.get("updater.lang");
         if (lang instanceof String text && !text.isBlank()) {
             // legacy locale-style values map to the new language codes
-            config.set("lang", switch (text) {
-                case "en_US" -> "en";
-                case "zh_CN" -> "zh_cn";
-                default -> text;
-            });
+            config.set(
+                    "lang",
+                    switch (text) {
+                        case "en_US" -> "en";
+                        case "zh_CN" -> "zh_cn";
+                        default -> text;
+                    });
         }
     }
 
@@ -58,7 +55,8 @@ public final class MainConfigMigrator extends AbstractConfigMigrator {
             config.set("auto-update.enabled", false);
             config.set("auto-update.download", download != null ? download : true);
             save(file, config);
-        } catch (IOException | RuntimeException ignored) { }
+        } catch (IOException | RuntimeException ignored) {
+        }
         return Result.FAILED;
     }
 }

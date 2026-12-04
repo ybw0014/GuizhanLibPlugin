@@ -1,16 +1,5 @@
 package net.guizhanss.minecraft.guizhanlib.config;
 
-import lombok.Getter;
-import net.guizhanss.guizhanlib.minecraft.config.YamlConfig;
-import net.guizhanss.minecraft.guizhanlib.config.migration.AbstractConfigMigrator;
-import net.guizhanss.minecraft.guizhanlib.config.migration.UpdaterConfigMigrator;
-import org.bukkit.configuration.ConfigurationSection;
-import org.bukkit.configuration.InvalidConfigurationException;
-import org.bukkit.configuration.file.YamlConfiguration;
-import org.bukkit.plugin.Plugin;
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
-import javax.annotation.ParametersAreNonnullByDefault;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -19,27 +8,39 @@ import java.nio.file.StandardCopyOption;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.logging.Level;
+import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
+import javax.annotation.ParametersAreNonnullByDefault;
+import lombok.Getter;
+import net.guizhanss.guizhanlib.minecraft.config.YamlConfig;
+import net.guizhanss.minecraft.guizhanlib.config.migration.AbstractConfigMigrator;
+import net.guizhanss.minecraft.guizhanlib.config.migration.UpdaterConfigMigrator;
+import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.configuration.InvalidConfigurationException;
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.plugin.Plugin;
 
-/**
- * Store for {@code updater.yml}.
- */
+/** Store for {@code updater.yml}. */
 @ParametersAreNonnullByDefault
 public final class UpdaterConfigStore extends AbstractConfigStore {
 
-    /**
-     * Policy switch being set.
-     */
-    public enum Switch { ENABLED, DOWNLOAD }
+    /** Policy switch being set. */
+    public enum Switch {
+        ENABLED,
+        DOWNLOAD
+    }
 
     /**
      * Per-record policy.
+     *
      * @param enabled whether automatic checks run for the record
      * @param download whether automatic downloads run for the record
      */
-    public record Policy(boolean enabled, boolean download) { }
+    public record Policy(boolean enabled, boolean download) {}
 
     /**
      * Immutable policy view.
+     *
      * @param enabled global switch
      * @param download global download switch
      * @param records per-record policies by policy key
@@ -52,28 +53,32 @@ public final class UpdaterConfigStore extends AbstractConfigStore {
 
     private final Plugin plugin;
     private final Path file;
-    @Nullable
-    private final YamlConfig config;
+    @Nullable private final YamlConfig config;
 
     @Getter(onMethod_ = @Nonnull)
     private String updaterBaseUrl;
+
     @Getter(onMethod_ = @Nonnull)
     private String updaterToken;
-    @Getter
-    private boolean updaterMcVersionFilter;
-    @Nullable
-    private volatile Snapshot snapshot;
 
-    private UpdaterConfigStore(@Nonnull Plugin plugin, @Nonnull AbstractConfigMigrator migrator,
-                               @Nonnull AbstractConfigMigrator.Result status, @Nonnull Path file,
-                               @Nullable YamlConfig config, @Nullable ConfigurationSection values) {
+    @Getter private boolean updaterMcVersionFilter;
+    @Nullable private volatile Snapshot snapshot;
+
+    private UpdaterConfigStore(
+            @Nonnull Plugin plugin,
+            @Nonnull AbstractConfigMigrator migrator,
+            @Nonnull AbstractConfigMigrator.Result status,
+            @Nonnull Path file,
+            @Nullable YamlConfig config,
+            @Nullable ConfigurationSection values) {
         super(migrator, status);
         this.plugin = plugin;
         this.file = file;
         this.config = config;
         this.updaterBaseUrl = values == null ? "" : values.getString("api.base-url", "");
         this.updaterToken = values == null ? "" : values.getString("api.token", "");
-        this.updaterMcVersionFilter = values == null || values.getBoolean("api.mc-version-filter", true);
+        this.updaterMcVersionFilter =
+                values == null || values.getBoolean("api.mc-version-filter", true);
     }
 
     /**
@@ -92,7 +97,8 @@ public final class UpdaterConfigStore extends AbstractConfigStore {
             try {
                 var plain = new YamlConfiguration();
                 plain.load(updaterFile.toFile());
-                var store = new UpdaterConfigStore(plugin, migrator, status, updaterFile, null, plain);
+                var store =
+                        new UpdaterConfigStore(plugin, migrator, status, updaterFile, null, plain);
                 store.snapshot = readSnapshot(plain);
                 return store;
             } catch (IOException | InvalidConfigurationException | RuntimeException ex) {
@@ -102,7 +108,8 @@ public final class UpdaterConfigStore extends AbstractConfigStore {
         }
         try {
             var config = new YamlConfig(plugin, "updater.yml");
-            var store = new UpdaterConfigStore(plugin, migrator, status, updaterFile, config, config);
+            var store =
+                    new UpdaterConfigStore(plugin, migrator, status, updaterFile, config, config);
             store.snapshot = readSnapshot(config);
             return store;
         } catch (RuntimeException ex) {
@@ -112,10 +119,9 @@ public final class UpdaterConfigStore extends AbstractConfigStore {
     }
 
     /**
-     * Re-reads the policy from the file: the owned config reloads from disk, a
-     * read-only file is read plainly, a denied store stays unavailable. The
-     * migration status is left unchanged, and a failed read keeps the last good
-     * values.
+     * Re-reads the policy from the file: the owned config reloads from disk, a read-only file is
+     * read plainly, a denied store stays unavailable. The migration status is left unchanged, and a
+     * failed read keeps the last good values.
      */
     public synchronized void reload() {
         if (config != null) {
@@ -138,8 +144,8 @@ public final class UpdaterConfigStore extends AbstractConfigStore {
     }
 
     /**
-     * Assigns the read-out values only after the whole read has succeeded, so a
-     * failure keeps the last good state.
+     * Assigns the read-out values only after the whole read has succeeded, so a failure keeps the
+     * last good state.
      */
     private void refresh(@Nonnull ConfigurationSection values) {
         String baseUrl = values.getString("api.base-url", "");
@@ -156,13 +162,13 @@ public final class UpdaterConfigStore extends AbstractConfigStore {
         return snapshot != null;
     }
 
-    @Nullable
-    public Snapshot snapshot() {
+    @Nullable public Snapshot snapshot() {
         return snapshot;
     }
 
     /**
      * Writes one policy switch.
+     *
      * @param global true for a global switch; {@code recordKey} must be null
      * @param recordKey policy key when not global
      * @param setting which switch
@@ -170,8 +176,8 @@ public final class UpdaterConfigStore extends AbstractConfigStore {
      * @return whether the write was persisted
      */
     @Nonnull
-    public synchronized boolean set(boolean global, @Nullable String recordKey,
-                                    @Nullable Switch setting, boolean value) {
+    public synchronized boolean set(
+            boolean global, @Nullable String recordKey, @Nullable Switch setting, boolean value) {
         if (config == null || setting == null || (!global && recordKey == null)) return false;
         String leaf = setting == Switch.ENABLED ? "enabled" : "download";
         config.set(global ? leaf : "projects." + recordKey + "." + leaf, value);
@@ -179,8 +185,9 @@ public final class UpdaterConfigStore extends AbstractConfigStore {
     }
 
     /**
-     * Seeds {@code projects.<recordKey>} for a checkOnly registration: enabled with
-     * download off. An existing record section is left untouched.
+     * Seeds {@code projects.<recordKey>} for a checkOnly registration: enabled with download off.
+     * An existing record section is left untouched.
+     *
      * @param recordKey policy key
      * @param originNote optional legacy origin comment (e.g. {@code owner/repo:branch})
      * @return whether the record is now known to the policy file
@@ -198,17 +205,17 @@ public final class UpdaterConfigStore extends AbstractConfigStore {
     }
 
     /**
-     * Persists the resolution of a legacy builds record: transfers its policy entry to
-     * the resolved slug key and annotates it with the origin coordinates. Each record
-     * is transferred at most once; an existing slug entry is never rewritten.
+     * Persists the resolution of a legacy builds record: transfers its policy entry to the resolved
+     * slug key and annotates it with the origin coordinates. Each record is transferred at most
+     * once; an existing slug entry is never rewritten.
+     *
      * @param buildsKey legacy record key
      * @param slugKey resolved slug policy key
      * @param originNote legacy origin comment (e.g. {@code owner/repo:branch})
      * @return whether the policy file now reflects the mapping
      */
     @Nonnull
-    public synchronized boolean applyMapping(String buildsKey, String slugKey,
-                                             String originNote) {
+    public synchronized boolean applyMapping(String buildsKey, String slugKey, String originNote) {
         if (config == null) return false;
         if (config.isConfigurationSection("projects." + slugKey)) return true;
         ConfigurationSection from = config.getConfigurationSection("projects." + buildsKey);
@@ -239,7 +246,11 @@ public final class UpdaterConfigStore extends AbstractConfigStore {
         Path temp = Files.createTempFile(parent, "updater-", ".tmp");
         try {
             Files.writeString(temp, contents, StandardCharsets.UTF_8);
-            Files.move(temp, file, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+            Files.move(
+                    temp,
+                    file,
+                    StandardCopyOption.ATOMIC_MOVE,
+                    StandardCopyOption.REPLACE_EXISTING);
         } finally {
             Files.deleteIfExists(temp);
         }

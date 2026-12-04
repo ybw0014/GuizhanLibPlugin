@@ -1,13 +1,10 @@
 package net.guizhanss.minecraft.guizhanlib.gugu.minecraft.helpers.entity;
 
+import javax.annotation.Nonnull;
 import lombok.experimental.UtilityClass;
 import org.bukkit.entity.Panda;
 
-import javax.annotation.Nonnull;
-
-/**
- * {@link Panda} 相关
- */
+/** {@link Panda} 相关 */
 @UtilityClass
 @SuppressWarnings({"unused"})
 public final class PufferFishHelper {

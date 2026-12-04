@@ -2,8 +2,6 @@ package net.guizhanss.minecraft.guizhanlib.gugu.localization;
 
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
-
-import javax.annotation.ParametersAreNonnullByDefault;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileInputStream;
@@ -23,6 +21,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import javax.annotation.ParametersAreNonnullByDefault;
 
 /**
  * 本地化文件加载器
@@ -33,9 +32,8 @@ import java.util.logging.Logger;
 final class LocalizationLoader {
 
     private static final Gson GSON = new Gson();
-    private static final HttpClient HTTP_CLIENT = HttpClient.newBuilder()
-        .connectTimeout(Duration.ofSeconds(5))
-        .build();
+    private static final HttpClient HTTP_CLIENT =
+            HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
 
     private final Map<String, String> lang = new HashMap<>();
     private final Logger logger;
@@ -69,19 +67,24 @@ final class LocalizationLoader {
         logger.log(Level.INFO, () -> "开始加载 Minecraft 本地化文件");
         logger.log(Level.INFO, () -> "当前版本: " + fullVersion);
 
-        final String remoteUrl = "https://cdn.jsdelivr.net/gh/InventivetalentDev/minecraft-assets@" + fullVersion + "/assets/minecraft/lang/zh_cn.json";
+        final String remoteUrl =
+                "https://cdn.jsdelivr.net/gh/InventivetalentDev/minecraft-assets@"
+                        + fullVersion
+                        + "/assets/minecraft/lang/zh_cn.json";
 
         try {
             if (!localeFile.exists()) {
                 logger.log(Level.INFO, () -> "当前版本的本地化文件不存在，正在尝试下载（15秒未完成下载则超时）");
 
-                HttpRequest request = HttpRequest.newBuilder()
-                    .uri(URI.create(remoteUrl))
-                    .GET()
-                    .timeout(Duration.ofSeconds(15))
-                    .build();
+                HttpRequest request =
+                        HttpRequest.newBuilder()
+                                .uri(URI.create(remoteUrl))
+                                .GET()
+                                .timeout(Duration.ofSeconds(15))
+                                .build();
 
-                HttpResponse<InputStream> response = HTTP_CLIENT.send(request, HttpResponse.BodyHandlers.ofInputStream());
+                HttpResponse<InputStream> response =
+                        HTTP_CLIENT.send(request, HttpResponse.BodyHandlers.ofInputStream());
 
                 int status = response.statusCode();
                 if (status >= 200 && status < 300) {
@@ -177,16 +180,16 @@ final class LocalizationLoader {
             }
         }
 
-        try (InputStream in = inputStream; FileOutputStream output = new FileOutputStream(localeFile)) {
+        try (InputStream in = inputStream;
+                FileOutputStream output = new FileOutputStream(localeFile)) {
             in.transferTo(output);
         }
     }
 
     private void loadFile() {
         try (FileInputStream stream = new FileInputStream(localeFile);
-             BufferedReader reader = new BufferedReader(new InputStreamReader(
-                 stream, StandardCharsets.UTF_8
-             ))) {
+                BufferedReader reader =
+                        new BufferedReader(new InputStreamReader(stream, StandardCharsets.UTF_8))) {
             // @formatter:off
             Type type = new TypeToken<Map<String, String>>() {}.getType();
             // @formatter:on

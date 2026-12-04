@@ -1,13 +1,12 @@
 package net.guizhanss.minecraft.guizhanlib.gugu.localization;
 
 import com.google.common.base.Preconditions;
-
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
-import javax.annotation.ParametersAreNonnullByDefault;
 import java.io.File;
 import java.util.Map;
 import java.util.logging.Logger;
+import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
+import javax.annotation.ParametersAreNonnullByDefault;
 
 /**
  * Minecraft 本地化资源管理
@@ -24,9 +23,9 @@ public final class MinecraftLocalization {
     /**
      * 加载 Minecraft 本地化资源。应仅在 GuizhanLibPlugin 启用时调用。
      *
-     * @param logger           插件 logger
+     * @param logger 插件 logger
      * @param minecraftVersion 服务器 Minecraft 版本，如 "1.21.11"
-     * @param dataFolder       插件数据目录
+     * @param dataFolder 插件数据目录
      */
     public static void load(Logger logger, String minecraftVersion, File dataFolder) {
         if (lang != null) {
@@ -42,8 +41,7 @@ public final class MinecraftLocalization {
      * @param key {@link String} 键名
      * @return 内容，如果不存在则返回 null
      */
-    @Nullable
-    public static String getOrNull(String key) {
+    @Nullable public static String getOrNull(String key) {
         Preconditions.checkNotNull(lang, "MinecraftLocalization has not been initialized");
 
         return lang.get(key);
@@ -52,7 +50,7 @@ public final class MinecraftLocalization {
     /**
      * 获取本地化文件中指定键名的内容
      *
-     * @param key        {@link String} 键名
+     * @param key {@link String} 键名
      * @param defaultVal 默认值
      * @return 内容，如果不存在则返回默认值
      */

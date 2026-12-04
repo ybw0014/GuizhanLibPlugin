@@ -1,11 +1,5 @@
 package net.guizhanss.minecraft.guizhanlib.config.migration;
 
-import org.bukkit.configuration.InvalidConfigurationException;
-import org.bukkit.configuration.file.YamlConfiguration;
-
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
-import javax.annotation.ParametersAreNonnullByDefault;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -16,19 +10,25 @@ import java.util.function.Consumer;
 import java.util.function.UnaryOperator;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
+import javax.annotation.ParametersAreNonnullByDefault;
+import org.bukkit.configuration.InvalidConfigurationException;
+import org.bukkit.configuration.file.YamlConfiguration;
 
 /**
- * Template for the one-time migration of a single config file to the current
- * schema version. Subclasses register per-version migration rules via
- * {@link #addMigration}; the template handles the missing file, corrupt backups,
- * version dispatch, chain resolution and the atomic save.
+ * Template for the one-time migration of a single config file to the current schema version.
+ * Subclasses register per-version migration rules via {@link #addMigration}; the template handles
+ * the missing file, corrupt backups, version dispatch, chain resolution and the atomic save.
  */
 public abstract class AbstractConfigMigrator {
 
-    /**
-     * The outcome of a migration attempt.
-     */
-    public enum Result { OK, READ_ONLY, FAILED }
+    /** The outcome of a migration attempt. */
+    public enum Result {
+        OK,
+        READ_ONLY,
+        FAILED
+    }
 
     private final Map<Integer, MigrationStep> steps = new HashMap<>();
 
@@ -38,32 +38,33 @@ public abstract class AbstractConfigMigrator {
      * @param toVersion the schema version after this step
      * @param body the declarative operations to apply
      */
-    private record MigrationStep(int toVersion, @Nonnull Consumer<MigrationBuilder> body) { }
+    private record MigrationStep(int toVersion, @Nonnull Consumer<MigrationBuilder> body) {}
 
     /**
-     * Registers the migration from {@code fromVersion} to {@code toVersion}. Called
-     * from the subclass constructor; the chain up to {@link #currentVersion()} is
-     * resolved step by step at migrate time.
+     * Registers the migration from {@code fromVersion} to {@code toVersion}. Called from the
+     * subclass constructor; the chain up to {@link #currentVersion()} is resolved step by step at
+     * migrate time.
      *
      * @param fromVersion the schema version this step starts from
      * @param toVersion the schema version after this step, must be greater
      * @param body the operations to apply
-     * @throws IllegalArgumentException on a non-increasing version jump or a
-     *         duplicate {@code fromVersion}
+     * @throws IllegalArgumentException on a non-increasing version jump or a duplicate {@code
+     *     fromVersion}
      */
-    protected final void addMigration(int fromVersion, int toVersion,
-                                      @Nonnull Consumer<MigrationBuilder> body) {
+    protected final void addMigration(
+            int fromVersion, int toVersion, @Nonnull Consumer<MigrationBuilder> body) {
         if (toVersion <= fromVersion) {
             throw new IllegalArgumentException("toVersion must be greater than fromVersion");
         }
         if (steps.putIfAbsent(fromVersion, new MigrationStep(toVersion, body)) != null) {
-            throw new IllegalArgumentException("Migration from schema v" + fromVersion + " already registered");
+            throw new IllegalArgumentException(
+                    "Migration from schema v" + fromVersion + " already registered");
         }
     }
 
     /**
-     * Declarative operations for one migration step, applied to the in-memory
-     * configuration in the order they are chained.
+     * Declarative operations for one migration step, applied to the in-memory configuration in the
+     * order they are chained.
      */
     @ParametersAreNonnullByDefault
     protected static final class MigrationBuilder {
@@ -75,9 +76,9 @@ public abstract class AbstractConfigMigrator {
         }
 
         /**
-         * Moves the value at {@code from} to {@code to} and deletes the source; a
-         * missing source is a no-op. Comments are not carried, and moving a whole
-         * section to a path nested inside itself is not supported.
+         * Moves the value at {@code from} to {@code to} and deletes the source; a missing source is
+         * a no-op. Comments are not carried, and moving a whole section to a path nested inside
+         * itself is not supported.
          *
          * @param from the source path, missing means no-op
          * @param to the target path, overwritten when it already has a value
@@ -104,8 +105,8 @@ public abstract class AbstractConfigMigrator {
         }
 
         /**
-         * Replaces the value at {@code path} with the operator applied to it; a
-         * missing value is a no-op and a null result removes the value.
+         * Replaces the value at {@code path} with the operator applied to it; a missing value is a
+         * no-op and a null result removes the value.
          *
          * @param path the path to transform
          * @param operator the transformation to apply
@@ -131,9 +132,7 @@ public abstract class AbstractConfigMigrator {
         }
     }
 
-    /**
-     * The schema version this code writes.
-     */
+    /** The schema version this code writes. */
     protected abstract int currentVersion();
 
     /**
@@ -147,9 +146,8 @@ public abstract class AbstractConfigMigrator {
     }
 
     /**
-     * Behavior when the file cannot be parsed or is invalid. Default: back up as
-     * {@code .corrupt-N} and fail, leaving the file untouched. The denial is
-     * logged by {@link #migrate}, not returned.
+     * Behavior when the file cannot be parsed or is invalid. Default: back up as {@code .corrupt-N}
+     * and fail, leaving the file untouched. The denial is logged by {@link #migrate}, not returned.
      *
      * @param file the path being migrated
      * @param config the configuration loaded so far
@@ -161,9 +159,8 @@ public abstract class AbstractConfigMigrator {
     }
 
     /**
-     * Migrates one config file in place and logs failures: a denied file or a file
-     * with a newer schema version is reported as a warning. A successful migration
-     * is silent.
+     * Migrates one config file in place and logs failures: a denied file or a file with a newer
+     * schema version is reported as a warning. A successful migration is silent.
      *
      * @param file the path to migrate
      * @param logger plugin logger for the outcome; null skips logging (tests)
@@ -189,7 +186,10 @@ public abstract class AbstractConfigMigrator {
         }
         int from = config.getInt("schema-version", 1);
         if (from > currentVersion()) {
-            log(logger, Level.WARNING, name + " uses a newer schema version; it will be read but never written.");
+            log(
+                    logger,
+                    Level.WARNING,
+                    name + " uses a newer schema version; it will be read but never written.");
             return Result.READ_ONLY;
         }
         if (from == currentVersion()) return Result.OK;
@@ -198,7 +198,13 @@ public abstract class AbstractConfigMigrator {
             while (v < currentVersion()) {
                 MigrationStep step = steps.get(v);
                 if (step == null || step.toVersion() > currentVersion()) {
-                    log(logger, Level.WARNING, name + " could not be prepared: no migration path from schema v" + v + ".");
+                    log(
+                            logger,
+                            Level.WARNING,
+                            name
+                                    + " could not be prepared: no migration path from schema v"
+                                    + v
+                                    + ".");
                     return Result.FAILED;
                 }
                 step.body().accept(new MigrationBuilder(config));
@@ -208,18 +214,22 @@ public abstract class AbstractConfigMigrator {
             save(file, config);
             return Result.OK;
         } catch (Exception ex) {
-            log(logger, Level.SEVERE, name + " could not be prepared: Unable to save migrated configuration.");
+            log(
+                    logger,
+                    Level.SEVERE,
+                    name + " could not be prepared: Unable to save migrated configuration.");
             return Result.FAILED;
         }
     }
 
-    private static void log(@Nullable Logger logger, @Nonnull Level level, @Nonnull String message) {
+    private static void log(
+            @Nullable Logger logger, @Nonnull Level level, @Nonnull String message) {
         if (logger != null) logger.log(level, message);
     }
 
     /**
-     * Copies the file to the first free {@code <name>.corrupt-N} sibling; failures are
-     * ignored so the denial reason survives.
+     * Copies the file to the first free {@code <name>.corrupt-N} sibling; failures are ignored so
+     * the denial reason survives.
      *
      * @param file the file to back up
      */
@@ -231,14 +241,22 @@ public abstract class AbstractConfigMigrator {
                 target = file.resolveSibling(file.getFileName() + ".corrupt-" + index++);
             } while (Files.exists(target));
             Files.copy(file, target);
-        } catch (IOException | RuntimeException ignored) { }
+        } catch (IOException | RuntimeException ignored) {
+        }
     }
 
-    protected static void save(@Nonnull Path file, @Nonnull YamlConfiguration config) throws IOException {
-        Path temp = Files.createTempFile(file.toAbsolutePath().getParent(), "config-migration-", ".tmp");
+    protected static void save(@Nonnull Path file, @Nonnull YamlConfiguration config)
+            throws IOException {
+        Path temp =
+                Files.createTempFile(
+                        file.toAbsolutePath().getParent(), "config-migration-", ".tmp");
         try {
             config.save(temp.toFile());
-            Files.move(temp, file, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+            Files.move(
+                    temp,
+                    file,
+                    StandardCopyOption.ATOMIC_MOVE,
+                    StandardCopyOption.REPLACE_EXISTING);
         } finally {
             Files.deleteIfExists(temp);
         }

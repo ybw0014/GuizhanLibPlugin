@@ -1,12 +1,11 @@
 package net.guizhanss.minecraft.guizhanlib.gugu.minecraft.helpers;
 
 import com.google.common.base.Preconditions;
+import javax.annotation.Nonnull;
 import lombok.experimental.UtilityClass;
 import net.guizhanss.guizhanlib.common.utils.StringUtil;
 import net.guizhanss.minecraft.guizhanlib.gugu.localization.MinecraftLocalization;
 import org.bukkit.Material;
-
-import javax.annotation.Nonnull;
 
 /**
  * {@link Material} 中文名称获取

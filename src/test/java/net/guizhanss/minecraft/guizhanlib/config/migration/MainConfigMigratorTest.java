@@ -1,15 +1,17 @@
 package net.guizhanss.minecraft.guizhanlib.config.migration;
 
-import org.bukkit.configuration.file.YamlConfiguration;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.PosixFilePermission;
 import java.util.Set;
-
-import static org.junit.jupiter.api.Assertions.*;
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 class MainConfigMigratorTest {
     @TempDir Path directory;
@@ -19,7 +21,7 @@ class MainConfigMigratorTest {
     @Test
     void migratesOldBooleans() throws Exception {
         Path file = directory.resolve("config.yml");
-        for (boolean value : new boolean[]{false, true}) {
+        for (boolean value : new boolean[] {false, true}) {
             Files.writeString(file, "auto-update: " + value + "\n");
             assertEquals(AbstractConfigMigrator.Result.OK, migrator.migrate(file, null));
             var yaml = new YamlConfiguration();
@@ -49,8 +51,9 @@ class MainConfigMigratorTest {
     @Test
     void v2LayoutIsNotRewritten() throws Exception {
         Path file = directory.resolve("config.yml");
-        String text = "# preserve this comment\nschema-version: 2\n"
-            + "auto-update:\n  enabled: false\n  download: true\n";
+        String text =
+                "# preserve this comment\nschema-version: 2\n"
+                        + "auto-update:\n  enabled: false\n  download: true\n";
         Files.writeString(file, text);
         assertEquals(AbstractConfigMigrator.Result.OK, migrator.migrate(file, null));
         assertEquals(text, Files.readString(file));
@@ -85,7 +88,9 @@ class MainConfigMigratorTest {
         Files.writeString(file, "auto-update: false\n");
         var permissions = Files.getPosixFilePermissions(directory);
         try {
-            Files.setPosixFilePermissions(directory, Set.of(PosixFilePermission.OWNER_READ, PosixFilePermission.OWNER_EXECUTE));
+            Files.setPosixFilePermissions(
+                    directory,
+                    Set.of(PosixFilePermission.OWNER_READ, PosixFilePermission.OWNER_EXECUTE));
             assertEquals(AbstractConfigMigrator.Result.FAILED, migrator.migrate(file, null));
             assertEquals("auto-update: false\n", Files.readString(file));
         } finally {

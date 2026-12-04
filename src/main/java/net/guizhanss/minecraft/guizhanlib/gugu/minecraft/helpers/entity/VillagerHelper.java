@@ -1,6 +1,8 @@
 package net.guizhanss.minecraft.guizhanlib.gugu.minecraft.helpers.entity;
 
 import com.google.common.base.Preconditions;
+import java.util.Map;
+import javax.annotation.Nonnull;
 import lombok.experimental.UtilityClass;
 import net.guizhanss.guizhanlib.common.utils.StringUtil;
 import net.guizhanss.minecraft.guizhanlib.gugu.localization.MinecraftLocalization;
@@ -8,25 +10,20 @@ import org.bukkit.entity.Villager;
 import org.bukkit.entity.Villager.Profession;
 import org.bukkit.entity.Villager.Type;
 
-import javax.annotation.Nonnull;
-import java.util.Map;
-
-/**
- * {@link Villager} 相关
- */
+/** {@link Villager} 相关 */
 @UtilityClass
 @SuppressWarnings({"ConstantConditions", "unused"})
 public final class VillagerHelper {
 
-    private static final Map<Type, String> TYPE_MAP = Map.of(
-        Type.PLAINS, "平原",
-        Type.DESERT, "沙漠",
-        Type.JUNGLE, "丛林",
-        Type.SAVANNA, "热带草原",
-        Type.SNOW, "雪地",
-        Type.SWAMP, "沼泽",
-        Type.TAIGA, "针叶林"
-    );
+    private static final Map<Type, String> TYPE_MAP =
+            Map.of(
+                    Type.PLAINS, "平原",
+                    Type.DESERT, "沙漠",
+                    Type.JUNGLE, "丛林",
+                    Type.SAVANNA, "热带草原",
+                    Type.SNOW, "雪地",
+                    Type.SWAMP, "沼泽",
+                    Type.TAIGA, "针叶林");
 
     @Nonnull
     public static String getProfessionKey(@Nonnull Profession profession) {
@@ -37,7 +34,8 @@ public final class VillagerHelper {
     @Nonnull
     public static String getProfessionName(@Nonnull Profession profession) {
         Preconditions.checkNotNull(profession);
-        return MinecraftLocalization.getOrDefault(getProfessionKey(profession), StringUtil.humanize(profession.name()));
+        return MinecraftLocalization.getOrDefault(
+                getProfessionKey(profession), StringUtil.humanize(profession.name()));
     }
 
     @Nonnull

@@ -1,20 +1,15 @@
 package net.guizhanss.minecraft.guizhanlib.config.migration;
 
+import java.nio.file.Path;
+import java.util.List;
+import javax.annotation.Nonnull;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 
-import javax.annotation.Nonnull;
-import java.nio.file.Path;
-import java.util.List;
-
-/**
- * Migrates {@code updater.yml}.
- */
+/** Migrates {@code updater.yml}. */
 public final class UpdaterConfigMigrator extends AbstractConfigMigrator {
 
-    /**
-     * Current updater.yml schema version.
-     */
+    /** Current updater.yml schema version. */
     public static final int SCHEMA_VERSION = 2;
 
     public UpdaterConfigMigrator() {
@@ -48,8 +43,8 @@ public final class UpdaterConfigMigrator extends AbstractConfigMigrator {
         updater.set("v2", null);
     }
 
-    private static void migrateRecords(YamlConfiguration updater, ConfigurationSection section,
-                                       String prefix) {
+    private static void migrateRecords(
+            YamlConfiguration updater, ConfigurationSection section, String prefix) {
         if (section == null) return;
         for (String part : section.getKeys(false)) {
             String key = prefix.isEmpty() ? part : prefix + "." + part;
@@ -62,15 +57,20 @@ public final class UpdaterConfigMigrator extends AbstractConfigMigrator {
         }
     }
 
-    private static void put(YamlConfiguration updater, String key, boolean enabled, boolean download) {
+    private static void put(
+            YamlConfiguration updater, String key, boolean enabled, boolean download) {
         String stored = key.contains(".") ? key.replace("%", "%25").replace(".", "%2E") : key;
         String path = "projects." + stored;
         updater.set(path + ".enabled", enabled);
         updater.set(path + ".download", download);
         String[] parts = key.split("-", -1);
-        String comment = (parts.length == 3 && !parts[0].isEmpty() && !parts[1].isEmpty() && !parts[2].isEmpty())
-            ? "from builds " + parts[0] + "/" + parts[1] + ":" + parts[2]
-            : "from builds " + key;
+        String comment =
+                (parts.length == 3
+                                && !parts[0].isEmpty()
+                                && !parts[1].isEmpty()
+                                && !parts[2].isEmpty())
+                        ? "from builds " + parts[0] + "/" + parts[1] + ":" + parts[2]
+                        : "from builds " + key;
         updater.setComments(path, List.of(comment));
     }
 }

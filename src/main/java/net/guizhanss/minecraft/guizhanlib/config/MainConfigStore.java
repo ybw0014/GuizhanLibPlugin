@@ -1,18 +1,17 @@
 package net.guizhanss.minecraft.guizhanlib.config;
 
+import java.io.IOException;
+import java.nio.file.Path;
+import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
+import javax.annotation.ParametersAreNonnullByDefault;
 import lombok.Getter;
-import net.guizhanss.minecraft.guizhanlib.GuizhanLib;
 import net.guizhanss.guizhanlib.minecraft.config.YamlConfig;
+import net.guizhanss.minecraft.guizhanlib.GuizhanLib;
 import net.guizhanss.minecraft.guizhanlib.config.migration.AbstractConfigMigrator;
 import net.guizhanss.minecraft.guizhanlib.config.migration.MainConfigMigrator;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
-
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
-import javax.annotation.ParametersAreNonnullByDefault;
-import java.io.IOException;
-import java.nio.file.Path;
 
 /**
  * Store for {@code config.yml}.
@@ -23,21 +22,25 @@ import java.nio.file.Path;
 public final class MainConfigStore extends AbstractConfigStore {
 
     private final Path file;
-    @Nullable
-    private final YamlConfig config;
+    @Nullable private final YamlConfig config;
 
-    @Getter
-    private boolean debugEnabled;
+    @Getter private boolean debugEnabled;
+
     @Getter(onMethod_ = @Nonnull)
     private String language;
-    @Getter
-    private boolean selfUpdateEnabled;
-    @Getter
-    private boolean selfUpdateDownload;
 
-    private MainConfigStore(@Nonnull MainConfigMigrator migrator, @Nonnull AbstractConfigMigrator.Result status,
-                            @Nonnull Path file, @Nullable YamlConfig config, boolean debugEnabled,
-                            @Nonnull String language, boolean selfUpdateEnabled, boolean selfUpdateDownload) {
+    @Getter private boolean selfUpdateEnabled;
+    @Getter private boolean selfUpdateDownload;
+
+    private MainConfigStore(
+            @Nonnull MainConfigMigrator migrator,
+            @Nonnull AbstractConfigMigrator.Result status,
+            @Nonnull Path file,
+            @Nullable YamlConfig config,
+            boolean debugEnabled,
+            @Nonnull String language,
+            boolean selfUpdateEnabled,
+            boolean selfUpdateDownload) {
         super(migrator, status);
         this.file = file;
         this.config = config;
@@ -48,9 +51,9 @@ public final class MainConfigStore extends AbstractConfigStore {
     }
 
     /**
-     * Opens the store: the schema migration runs first (logged by the migrator), then
-     * the switches are read; only a file at the current schema is owned by the library
-     * config, otherwise it is read plainly and never written.
+     * Opens the store: the schema migration runs first (logged by the migrator), then the switches
+     * are read; only a file at the current schema is owned by the library config, otherwise it is
+     * read plainly and never written.
      */
     @Nonnull
     public static MainConfigStore open(GuizhanLib plugin) {
@@ -65,7 +68,8 @@ public final class MainConfigStore extends AbstractConfigStore {
             var plain = new YamlConfiguration();
             try {
                 plain.load(file.toFile());
-            } catch (IOException | InvalidConfigurationException | RuntimeException ignored) { }
+            } catch (IOException | InvalidConfigurationException | RuntimeException ignored) {
+            }
             source = plain;
         }
         boolean debugEnabled = source.getBoolean("debug", false);
@@ -74,17 +78,28 @@ public final class MainConfigStore extends AbstractConfigStore {
         boolean selfUpdateDownload = source.getBoolean("auto-update.download", true);
         if (debugEnabled) {
             plugin.getLogger().info("Debug mode is enabled.");
-            plugin.getLogger().info("Self update is " + (selfUpdateEnabled ? "enabled" : "disabled")
-                + ", download " + (selfUpdateDownload ? "enabled" : "disabled") + ".");
+            plugin.getLogger()
+                    .info(
+                            "Self update is "
+                                    + (selfUpdateEnabled ? "enabled" : "disabled")
+                                    + ", download "
+                                    + (selfUpdateDownload ? "enabled" : "disabled")
+                                    + ".");
         }
-        return new MainConfigStore(migrator, status, file,
-            source instanceof YamlConfig owned ? owned : null,
-            debugEnabled, language, selfUpdateEnabled, selfUpdateDownload);
+        return new MainConfigStore(
+                migrator,
+                status,
+                file,
+                source instanceof YamlConfig owned ? owned : null,
+                debugEnabled,
+                language,
+                selfUpdateEnabled,
+                selfUpdateDownload);
     }
 
     /**
-     * Re-reads the switches from the file: the owned config reloads from disk, an
-     * unowned file is read plainly. The migration status is left unchanged.
+     * Re-reads the switches from the file: the owned config reloads from disk, an unowned file is
+     * read plainly. The migration status is left unchanged.
      */
     public synchronized void reload() {
         YamlConfiguration source;
@@ -96,7 +111,8 @@ public final class MainConfigStore extends AbstractConfigStore {
             var plain = new YamlConfiguration();
             try {
                 plain.load(file.toFile());
-            } catch (IOException | InvalidConfigurationException | RuntimeException ignored) { }
+            } catch (IOException | InvalidConfigurationException | RuntimeException ignored) {
+            }
             source = plain;
         }
         debugEnabled = source.getBoolean("debug", false);
