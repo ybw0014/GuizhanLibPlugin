@@ -23,10 +23,16 @@ import org.bukkit.configuration.file.YamlConfiguration;
  */
 public abstract class AbstractConfigMigrator {
 
+    /** Base class for per-file declarative migrators; instantiated only by subclasses. */
+    protected AbstractConfigMigrator() {}
+
     /** The outcome of a migration attempt. */
     public enum Result {
+        /** The configuration is ready for use. */
         OK,
+        /** The configuration uses a newer schema and must not be written. */
         READ_ONLY,
+        /** The configuration could not be prepared. */
         FAILED
     }
 
@@ -132,7 +138,11 @@ public abstract class AbstractConfigMigrator {
         }
     }
 
-    /** The schema version this code writes. */
+    /**
+     * The schema version this code writes.
+     *
+     * @return the current schema version
+     */
     protected abstract int currentVersion();
 
     /**
@@ -245,6 +255,13 @@ public abstract class AbstractConfigMigrator {
         }
     }
 
+    /**
+     * Atomically replaces a configuration file with the migrated contents.
+     *
+     * @param file destination file
+     * @param config configuration to save
+     * @throws IOException if the file cannot be saved or replaced
+     */
     protected static void save(@Nonnull Path file, @Nonnull YamlConfiguration config)
             throws IOException {
         Path temp =

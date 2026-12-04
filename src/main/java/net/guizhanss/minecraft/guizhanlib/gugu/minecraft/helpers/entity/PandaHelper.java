@@ -23,12 +23,24 @@ public final class PandaHelper {
                     Gene.WEAK, "虚弱",
                     Gene.WORRIED, "发愁");
 
+    /**
+     * Looks up the Chinese name of a panda gene.
+     *
+     * @param variant gene to look up
+     * @return its Chinese name, or "未知" if unmapped
+     */
     @Nonnull
     public static String getGeneName(@Nonnull Gene variant) {
         Preconditions.checkNotNull(variant);
         return VARIANT_MAP.getOrDefault(variant, "未知");
     }
 
+    /**
+     * Looks up a panda gene by name.
+     *
+     * @param variant gene name
+     * @return its Chinese name, or formatted input if unrecognized
+     */
     @Nonnull
     public static String getGeneName(@Nonnull String variant) {
         Preconditions.checkNotNull(variant);

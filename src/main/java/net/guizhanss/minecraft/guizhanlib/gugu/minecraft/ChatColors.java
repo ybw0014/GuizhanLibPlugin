@@ -75,7 +75,18 @@ public enum ChatColors {
         }
     }
 
+    /**
+     * Returns the Bukkit chat color represented by this entry.
+     *
+     * @return the corresponding chat color
+     */
     private final ChatColor color;
+
+    /**
+     * Returns the Chinese display name of this color.
+     *
+     * @return the Chinese color name
+     */
     private final String chinese;
 
     /**

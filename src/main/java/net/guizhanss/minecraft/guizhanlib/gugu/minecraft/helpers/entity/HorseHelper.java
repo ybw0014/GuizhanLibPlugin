@@ -32,12 +32,24 @@ public final class HorseHelper {
                     Style.WHITE_DOTS, "白色斑点",
                     Style.WHITEFIELD, "白色条纹");
 
+    /**
+     * Looks up the Chinese name of a horse color.
+     *
+     * @param color color to look up
+     * @return its Chinese name, or "未知" if unmapped
+     */
     @Nonnull
     public static String getColorName(@Nonnull Color color) {
         Preconditions.checkNotNull(color);
         return COLOR_MAP.getOrDefault(color, "未知");
     }
 
+    /**
+     * Looks up a horse color by name.
+     *
+     * @param variant color name
+     * @return its Chinese name, or formatted input if unrecognized
+     */
     @Nonnull
     public static String getColorName(@Nonnull String variant) {
         Preconditions.checkNotNull(variant);
@@ -49,12 +61,24 @@ public final class HorseHelper {
         }
     }
 
+    /**
+     * Looks up the Chinese name of a horse marking style.
+     *
+     * @param style style to look up
+     * @return its Chinese name, or "未知" if unmapped
+     */
     @Nonnull
     public static String getStyleName(@Nonnull Style style) {
         Preconditions.checkNotNull(style);
         return STYLE_MAP.getOrDefault(style, "未知");
     }
 
+    /**
+     * Looks up a horse marking style by name.
+     *
+     * @param variant style name
+     * @return its Chinese name, or formatted input if unrecognized
+     */
     @Nonnull
     public static String getStyleName(@Nonnull String variant) {
         Preconditions.checkNotNull(variant);

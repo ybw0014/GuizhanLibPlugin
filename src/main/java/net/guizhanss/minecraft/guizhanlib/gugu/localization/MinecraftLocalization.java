@@ -18,6 +18,9 @@ import javax.annotation.ParametersAreNonnullByDefault;
 @ParametersAreNonnullByDefault
 public final class MinecraftLocalization {
 
+    /** Utility class holding the current-version vanilla language mappings; not instantiable. */
+    private MinecraftLocalization() {}
+
     private static Map<String, String> lang;
 
     /**

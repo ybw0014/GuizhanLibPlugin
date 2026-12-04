@@ -9,6 +9,12 @@ import org.bukkit.entity.Panda;
 @SuppressWarnings({"unused"})
 public final class PufferFishHelper {
 
+    /**
+     * Describes a pufferfish's inflation level in Chinese.
+     *
+     * @param level inflation level
+     * @return the state name, or the Chinese word for unknown
+     */
     @Nonnull
     public static String getPuffState(int level) {
         return switch (level) {

@@ -23,12 +23,24 @@ public final class RabbitHelper {
                     Type.THE_KILLER_BUNNY, "杀手兔",
                     Type.WHITE, "白色");
 
+    /**
+     * Looks up the Chinese name of a rabbit type.
+     *
+     * @param type type to look up
+     * @return its Chinese name, or "未知" if unmapped
+     */
     @Nonnull
     public static String getTypeName(@Nonnull Type type) {
         Preconditions.checkNotNull(type);
         return TYPE_MAP.getOrDefault(type, "未知");
     }
 
+    /**
+     * Looks up a rabbit type by name.
+     *
+     * @param type type name
+     * @return its Chinese name, or formatted input if unrecognized
+     */
     @Nonnull
     public static String getTypeName(@Nonnull String type) {
         Preconditions.checkNotNull(type);

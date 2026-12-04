@@ -16,24 +16,49 @@ import org.bukkit.block.Biome;
 @SuppressWarnings({"ConstantConditions", "unused"})
 public final class BiomeHelper {
 
+    /**
+     * Returns the biome's translation key.
+     *
+     * @param instance biome to look up
+     * @return the translation key
+     */
     @Nonnull
     public static String getKey(@Nonnull Biome instance) {
         Preconditions.checkNotNull(instance);
         return instance.translationKey();
     }
 
+    /**
+     * Looks up the localized biome name.
+     *
+     * @param instance biome to look up
+     * @return the localized name, or its translation key if unavailable
+     */
     @Nonnull
     public static String getName(@Nonnull Biome instance) {
         Preconditions.checkNotNull(instance);
         return MinecraftLocalization.getOrKey(getKey(instance));
     }
 
+    /**
+     * Looks up a biome by name, formatting unrecognized input for display.
+     *
+     * @param instance biome name
+     * @return the localized name or formatted input
+     */
     @Nonnull
     public static String getName(@Nonnull String instance) {
         Preconditions.checkNotNull(instance);
         return getName(instance, false);
     }
 
+    /**
+     * Looks up a biome by name with a configurable fallback.
+     *
+     * @param instance biome name
+     * @param emptyString whether to return an empty string for unrecognized input
+     * @return the localized name, empty string, or formatted input
+     */
     @Nonnull
     public static String getName(@Nonnull String instance, boolean emptyString) {
         Preconditions.checkNotNull(instance);

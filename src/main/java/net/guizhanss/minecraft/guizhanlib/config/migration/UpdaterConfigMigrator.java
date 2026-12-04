@@ -12,6 +12,7 @@ public final class UpdaterConfigMigrator extends AbstractConfigMigrator {
     /** Current updater.yml schema version. */
     public static final int SCHEMA_VERSION = 2;
 
+    /** Creates a migrator for the current updater configuration schema. */
     public UpdaterConfigMigrator() {
         addMigration(1, SCHEMA_VERSION, b -> b.custom(this::migrateLegacyLayout));
     }

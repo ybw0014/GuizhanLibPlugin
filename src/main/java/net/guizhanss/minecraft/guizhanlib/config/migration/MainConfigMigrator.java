@@ -11,6 +11,7 @@ public final class MainConfigMigrator extends AbstractConfigMigrator {
     /** Current config.yml schema version. */
     public static final int SCHEMA_VERSION = 2;
 
+    /** Registers the main configuration's migration steps. */
     public MainConfigMigrator() {
         addMigration(1, SCHEMA_VERSION, b -> b.custom(this::migrateLegacyKeys).remove("updater"));
     }

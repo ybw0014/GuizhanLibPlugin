@@ -26,7 +26,9 @@ public final class UpdaterConfigStore extends AbstractConfigStore {
 
     /** Policy switch being set. */
     public enum Switch {
+        /** Controls automatic update checks. */
         ENABLED,
+        /** Controls automatic update downloads. */
         DOWNLOAD
     }
 
@@ -46,6 +48,13 @@ public final class UpdaterConfigStore extends AbstractConfigStore {
      * @param records per-record policies by policy key
      */
     public record Snapshot(boolean enabled, boolean download, Map<String, Policy> records) {
+        /**
+         * Creates a policy view with a defensive copy of the records.
+         *
+         * @param enabled global check switch
+         * @param download global download switch
+         * @param records per-record policies
+         */
         public Snapshot {
             records = Map.copyOf(records);
         }
@@ -55,13 +64,29 @@ public final class UpdaterConfigStore extends AbstractConfigStore {
     private final Path file;
     @Nullable private final YamlConfig config;
 
+    /**
+     * Returns the updater API base URL.
+     *
+     * @return the configured base URL
+     */
     @Getter(onMethod_ = @Nonnull)
     private String updaterBaseUrl;
 
+    /**
+     * Returns the updater API token.
+     *
+     * @return the configured token
+     */
     @Getter(onMethod_ = @Nonnull)
     private String updaterToken;
 
+    /**
+     * Indicates whether update results are filtered by Minecraft version.
+     *
+     * @return whether version filtering is enabled
+     */
     @Getter private boolean updaterMcVersionFilter;
+
     @Nullable private volatile Snapshot snapshot;
 
     private UpdaterConfigStore(
@@ -82,6 +107,9 @@ public final class UpdaterConfigStore extends AbstractConfigStore {
     }
 
     /**
+     * Opens the updater configuration, migrating it if necessary.
+     *
+     * @param plugin plugin providing the logger
      * @param updaterFile updater.yml path
      * @return the open store; use {@link #available()} and {@link #getMigrationStatus()} before use
      */
@@ -158,10 +186,20 @@ public final class UpdaterConfigStore extends AbstractConfigStore {
         this.snapshot = snapshot;
     }
 
+    /**
+     * Indicates whether a policy snapshot is available.
+     *
+     * @return whether the store has a snapshot
+     */
     public boolean available() {
         return snapshot != null;
     }
 
+    /**
+     * Returns the current immutable policy view.
+     *
+     * @return the snapshot, or null when unavailable
+     */
     @Nullable public Snapshot snapshot() {
         return snapshot;
     }
@@ -206,8 +244,8 @@ public final class UpdaterConfigStore extends AbstractConfigStore {
 
     /**
      * Persists the resolution of a legacy builds record: transfers its policy entry to the resolved
-     * slug key and annotates it with the origin coordinates. Each record is transferred at most
-     * once; an existing slug entry is never rewritten.
+     * slug key and annotates it with the origin coordinates; a record with no existing entry is
+     * materialized with the runtime default policy. An existing slug entry is never rewritten.
      *
      * @param buildsKey legacy record key
      * @param slugKey resolved slug policy key
@@ -224,7 +262,10 @@ public final class UpdaterConfigStore extends AbstractConfigStore {
             config.set("projects." + slugKey + ".download", bool(from, "download"));
             config.set("projects." + buildsKey, null);
         } else {
-            return true;
+            // freshly registered record: materialize the runtime default policy so admins can
+            // see and switch it
+            config.set("projects." + slugKey + ".enabled", true);
+            config.set("projects." + slugKey + ".download", true);
         }
         config.setComment("projects." + slugKey, "from builds " + originNote);
         return publish();

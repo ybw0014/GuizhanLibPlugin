@@ -24,12 +24,33 @@ public final class MainConfigStore extends AbstractConfigStore {
     private final Path file;
     @Nullable private final YamlConfig config;
 
+    /**
+     * Whether debug logging is enabled.
+     *
+     * @return whether debug logging is enabled
+     */
     @Getter private boolean debugEnabled;
 
+    /**
+     * The configured language.
+     *
+     * @return the configured language
+     */
     @Getter(onMethod_ = @Nonnull)
     private String language;
 
+    /**
+     * Whether automatic updates are enabled.
+     *
+     * @return whether automatic updates are enabled
+     */
     @Getter private boolean selfUpdateEnabled;
+
+    /**
+     * Whether automatic updates are downloaded.
+     *
+     * @return whether automatic updates are downloaded
+     */
     @Getter private boolean selfUpdateDownload;
 
     private MainConfigStore(
@@ -54,6 +75,9 @@ public final class MainConfigStore extends AbstractConfigStore {
      * Opens the store: the schema migration runs first (logged by the migrator), then the switches
      * are read; only a file at the current schema is owned by the library config, otherwise it is
      * read plainly and never written.
+     *
+     * @param plugin the plugin whose configuration is opened
+     * @return the opened configuration store
      */
     @Nonnull
     public static MainConfigStore open(GuizhanLib plugin) {

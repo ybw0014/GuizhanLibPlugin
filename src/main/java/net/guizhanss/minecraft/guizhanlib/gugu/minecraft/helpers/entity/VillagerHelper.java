@@ -25,12 +25,24 @@ public final class VillagerHelper {
                     Type.SWAMP, "沼泽",
                     Type.TAIGA, "针叶林");
 
+    /**
+     * Obtains the Minecraft translation key for a villager profession.
+     *
+     * @param profession villager profession
+     * @return the translation key
+     */
     @Nonnull
     public static String getProfessionKey(@Nonnull Profession profession) {
         Preconditions.checkNotNull(profession);
         return profession.translationKey();
     }
 
+    /**
+     * Resolves a profession's localized name, falling back to its humanized enum name.
+     *
+     * @param profession villager profession
+     * @return the profession name
+     */
     @Nonnull
     public static String getProfessionName(@Nonnull Profession profession) {
         Preconditions.checkNotNull(profession);
@@ -38,6 +50,12 @@ public final class VillagerHelper {
                 getProfessionKey(profession), StringUtil.humanize(profession.name()));
     }
 
+    /**
+     * Looks up the Chinese name for a villager biome type.
+     *
+     * @param type villager type
+     * @return the Chinese name, or the Chinese word for unknown
+     */
     @Nonnull
     public static String getTypeName(@Nonnull Type type) {
         Preconditions.checkNotNull(type);

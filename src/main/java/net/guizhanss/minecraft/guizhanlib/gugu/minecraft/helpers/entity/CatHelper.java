@@ -27,12 +27,24 @@ public final class CatHelper {
                     Map.entry(Type.TABBY, "虎斑猫"),
                     Map.entry(Type.WHITE, "白猫"));
 
+    /**
+     * Looks up the display name of a cat type.
+     *
+     * @param type type to look up
+     * @return its display name, or "未知" if unmapped
+     */
     @Nonnull
     public static String getTypeName(@Nonnull Type type) {
         Preconditions.checkNotNull(type);
         return TYPE_MAP.getOrDefault(type, "未知");
     }
 
+    /**
+     * Looks up a cat type by name.
+     *
+     * @param type type name
+     * @return its display name, or formatted input if unrecognized
+     */
     @Nonnull
     public static String getTypeName(@Nonnull String type) {
         Preconditions.checkNotNull(type);
