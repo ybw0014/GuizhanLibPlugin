@@ -1,2 +1,29 @@
-# This file is auto-generated and filled by plugin.
+# Config file schema; do not edit this value.
+# 配置文件 schema 版本，请勿修改。
+schema-version: 2
 
+# Whether the universal updater runs automatic checks for registered plugins at all.
+# 统一更新器是否对所有已注册的插件执行自动检查。
+enabled: true
+# Whether the universal updater downloads available updates into the update folder.
+# 统一更新器是否将可用更新下载到更新目录。
+download: true
+
+# Settings for the Guizhan Resources update API.
+# 鬼斩资源站更新 API 设置。
+api:
+  # Leave blank to use the official Guizhan Resources url.
+  # 留空则使用官方资源站。
+  base-url: ''
+  # Optional bearer token sent only to the configured HTTPS origin; leave blank for anonymous.
+  # Authenticated clients have higher rate limits.
+  # 可选令牌，仅发送到所配置的 HTTPS 源；留空则以匿名方式请求。
+  # 验证后的客户端每分钟可发送更多请求。
+  token: ''
+  # Whether the latest-version query filters by the server's Minecraft version.
+  # 查询最新版本时是否按服务器的 Minecraft 版本过滤。
+  mc-version-filter: true
+
+# Per-project switches (enabled/download); managed by the updater and the /guizhanlibplugin set command.
+# 单个项目的开关（enabled/download）；由更新器和 /guizhanlibplugin set 命令维护。
+projects: {}

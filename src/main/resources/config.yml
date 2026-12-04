@@ -1,23 +1,22 @@
-# Whether to enable auto update module (see updater.yml for details)
-# 是否开启自动更新模块（详见 updater.yml）
-auto-update: true
+# Config file schema; do not edit this value.
+# 配置文件 schema 版本，请勿修改。
+schema-version: 2
 
-# Universal Updater Settings
-# 统一更新设置
-updater:
-  # The website used for auto update
-  # 自动更新所使用的服务器
-  # Available options: global, cn
-  # 可用选项: global, cn
+# Default display language for plugin messages (players see their own locale when available).
+# 插件消息的默认显示语言（玩家自己的语言环境可用时优先使用）。
+lang: en
 
-  # global - (Default) The website is deployed by Cloudflare Pages. https://builds.guizhanss.com/
-  # global - （默认）使用 Cloudflare Pages 部署到全球范围的站点。 https://builds.guizhanss.com/
-  # cn - The website is a mirror website deployed by Tencent Cloud in China mainland. https://builds.guizhanss.cn/
-  # cn - 在中国大陆使用腾讯云搭建的镜像站点。 https://builds.guizhanss.cn/
-  location: global
-
-  # en_US, zh_CN
-  lang: en_US
+# Auto update settings for this plugin (GuizhanLibPlugin) only.
+# This does not control the universal updater.
+# 本插件（鬼斩前置库）的自动更新设置。
+# 该设置不影响统一更新模块。
+auto-update:
+  # Check and notify updates for this plugin.
+  # 是否检查并提示本插件自身的更新。
+  enabled: true
+  # Download updates for this plugin (false to check only).
+  # 是否下载本插件自身的更新（false 时仅检查）。
+  download: true
 
 # Whether to print debug messages in console.
 # 是否在控制台输出调试信息。
