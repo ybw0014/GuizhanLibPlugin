@@ -37,7 +37,7 @@ dependencies {
     api("com.github.houbb:pinyin:0.4.0")
 
     errorprone("com.google.errorprone:error_prone_core:2.50.0")
-    errorprone("com.uber.nullaway:nullaway:0.13.6")
+    errorprone("com.uber.nullaway:nullaway:0.14.4")
 
     compileOnlyAndTestImplementation("io.papermc.paper:paper-api:1.21.11-R0.1-SNAPSHOT")
     compileOnlyAndTestImplementation("com.github.Slimefun:Slimefun4:RC-37")
