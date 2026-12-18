@@ -10,7 +10,7 @@ plugins {
     signing
     id("io.freefair.lombok") version "9.8.3"
     id("net.ltgt.errorprone") version "5.2.0"
-    id("com.diffplug.spotless") version "8.11.0"
+    id("com.diffplug.spotless") version "8.12.0"
     id("io.github.gradle-nexus.publish-plugin") version "2.0.0"
     id("com.gradleup.shadow") version "9.6.1"
     id("de.eldoria.plugin-yml.bukkit") version "0.9.0"
