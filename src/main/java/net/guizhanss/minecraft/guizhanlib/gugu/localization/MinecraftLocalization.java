@@ -3,6 +3,7 @@ package net.guizhanss.minecraft.guizhanlib.gugu.localization;
 import com.google.common.base.Preconditions;
 import java.io.File;
 import java.util.Map;
+import java.util.logging.Level;
 import java.util.logging.Logger;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -21,6 +22,7 @@ public final class MinecraftLocalization {
     /** Utility class holding the current-version vanilla language mappings; not instantiable. */
     private MinecraftLocalization() {}
 
+    @SuppressWarnings("NullAway.Init") // populated once by load()
     private static Map<String, String> lang;
 
     /**
@@ -30,12 +32,18 @@ public final class MinecraftLocalization {
      * @param minecraftVersion 服务器 Minecraft 版本，如 "1.21.11"
      * @param dataFolder 插件数据目录
      */
+    @SuppressWarnings("NullAway.Init") // populated once by load()
     public static void load(Logger logger, String minecraftVersion, File dataFolder) {
         if (lang != null) {
             throw new IllegalStateException("MinecraftLocalization has already been initialized");
         }
 
-        lang = new LocalizationLoader(logger, minecraftVersion, dataFolder).getResult();
+        try {
+            lang = new LocalizationLoader(logger, minecraftVersion, dataFolder).getResult();
+        } catch (RuntimeException ex) {
+            logger.log(Level.SEVERE, "加载 Minecraft 本地化资源失败，使用空映射", ex);
+            lang = Map.of();
+        }
     }
 
     /**

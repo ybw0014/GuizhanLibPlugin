@@ -22,8 +22,10 @@ class GuizhanLibTranslatorTest {
                 PLAIN.serialize(
                         new GuizhanLibTranslator("en")
                                 .component(
-                                        null, "summary.total", GuizhanLibArgument.of("count", 3)));
-        assertTrue(total.contains("Checked 3"));
+                                        null,
+                                        "updater.summary.total",
+                                        GuizhanLibArgument.of("count", 3)));
+        assertTrue(total.contains("Finished checking 3"));
         assertFalse(total.contains("%count%"));
 
         String single =
@@ -31,7 +33,7 @@ class GuizhanLibTranslatorTest {
                         new GuizhanLibTranslator("zh_cn")
                                 .component(
                                         null,
-                                        "single.up-to-date",
+                                        "updater.manual.up-to-date",
                                         GuizhanLibArgument.of("plugin", "A")));
         assertTrue(single.contains("已是最新版本"));
         assertTrue(single.contains("A"));
@@ -44,7 +46,7 @@ class GuizhanLibTranslatorTest {
                         new GuizhanLibTranslator("en")
                                 .component(
                                         null,
-                                        "command.list-record",
+                                        "command.list.record",
                                         GuizhanLibArgument.of("plugin", "A"),
                                         GuizhanLibArgument.of("key", "b"),
                                         GuizhanLibArgument.of("enabled", true),
@@ -59,7 +61,7 @@ class GuizhanLibTranslatorTest {
                         new GuizhanLibTranslator("en")
                                 .component(
                                         null,
-                                        "single.updated",
+                                        "updater.manual.updated",
                                         GuizhanLibArgument.of("plugin", "%download%")));
         assertTrue(literal.contains("%download%"), literal);
     }
@@ -72,7 +74,7 @@ class GuizhanLibTranslatorTest {
                         new GuizhanLibTranslator("zh_tw")
                                 .component(
                                         null,
-                                        "single.up-to-date",
+                                        "updater.manual.up-to-date",
                                         GuizhanLibArgument.of("plugin", "A")));
         assertTrue(zhTw.contains("up to date"));
         String missing =
@@ -80,7 +82,7 @@ class GuizhanLibTranslatorTest {
                         new GuizhanLibTranslator("missing")
                                 .component(
                                         null,
-                                        "single.up-to-date",
+                                        "updater.manual.up-to-date",
                                         GuizhanLibArgument.of("plugin", "A")));
         assertTrue(missing.contains("up to date"));
     }
@@ -92,7 +94,7 @@ class GuizhanLibTranslatorTest {
                         new GuizhanLibTranslator("")
                                 .component(
                                         null,
-                                        "single.up-to-date",
+                                        "updater.manual.up-to-date",
                                         GuizhanLibArgument.of("plugin", "A")));
         assertTrue(blank.contains("up to date"));
         String absent =
@@ -100,7 +102,7 @@ class GuizhanLibTranslatorTest {
                         new GuizhanLibTranslator(null)
                                 .component(
                                         null,
-                                        "single.up-to-date",
+                                        "updater.manual.up-to-date",
                                         GuizhanLibArgument.of("plugin", "A")));
         assertTrue(absent.contains("up to date"));
     }
@@ -111,11 +113,12 @@ class GuizhanLibTranslatorTest {
         String rendered =
                 PLAIN.serialize(
                         manager.component(
-                                null, "summary.total", GuizhanLibArgument.of("count", 2)));
-        assertEquals(rendered, manager.text("summary.total", GuizhanLibArgument.of("count", 2)));
+                                null, "updater.summary.total", GuizhanLibArgument.of("count", 2)));
+        assertEquals(
+                rendered, manager.text("updater.summary.total", GuizhanLibArgument.of("count", 2)));
         assertEquals(
                 rendered,
-                manager.textFor(null, "summary.total", GuizhanLibArgument.of("count", 2)));
+                manager.textFor(null, "updater.summary.total", GuizhanLibArgument.of("count", 2)));
     }
 
     @Test
@@ -137,7 +140,9 @@ class GuizhanLibTranslatorTest {
         Component line =
                 new GuizhanLibTranslator("en")
                         .component(
-                                player, "single.up-to-date", GuizhanLibArgument.of("plugin", "A"));
+                                player,
+                                "updater.manual.up-to-date",
+                                GuizhanLibArgument.of("plugin", "A"));
         String text = PLAIN.serialize(line);
         assertTrue(text.contains("已是最新版本"));
         assertTrue(text.contains("A"));

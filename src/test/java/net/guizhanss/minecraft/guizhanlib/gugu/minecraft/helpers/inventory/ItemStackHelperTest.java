@@ -1,6 +1,5 @@
 package net.guizhanss.minecraft.guizhanlib.gugu.minecraft.helpers.inventory;
 
-import java.util.logging.Level;
 import net.guizhanss.minecraft.guizhanlib.GuizhanLib;
 import net.guizhanss.minecraft.guizhanlib.gugu.minecraft.helpers.MaterialHelper;
 import org.bukkit.Material;
@@ -28,14 +27,14 @@ public class ItemStackHelperTest {
     void testGetKey() {
         var item = new ItemStack(Material.DIRT);
         var key = ItemStackHelper.getKey(item);
-        GuizhanLib.log(Level.INFO, "Translation key of ItemStack dirt: " + key);
+        System.out.println("Translation key of ItemStack dirt: " + key);
         Assertions.assertTrue(key.contains("dirt"));
     }
 
     @Test
     void testGetName() {
         var name = MaterialHelper.getName(Material.DIRT);
-        GuizhanLib.log(Level.INFO, "Name of ItemStack dirt: " + name);
+        System.out.println("Name of ItemStack dirt: " + name);
         Assertions.assertEquals("泥土", name);
     }
 
@@ -48,7 +47,7 @@ public class ItemStackHelperTest {
         item.setItemMeta(meta);
 
         var displayName = ItemStackHelper.getDisplayName(item);
-        GuizhanLib.log(Level.INFO, "Display name of ItemStack dirt: " + displayName);
+        System.out.println("Display name of ItemStack dirt: " + displayName);
         Assertions.assertEquals("泥土X", displayName);
 
         // player head

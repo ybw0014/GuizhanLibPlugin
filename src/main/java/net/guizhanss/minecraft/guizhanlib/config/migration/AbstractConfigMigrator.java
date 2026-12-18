@@ -90,6 +90,7 @@ public abstract class AbstractConfigMigrator {
          * @param to the target path, overwritten when it already has a value
          * @return this builder
          */
+        @Nonnull
         public MigrationBuilder move(String from, String to) {
             Object value = config.get(from);
             if (value != null) {
@@ -105,6 +106,7 @@ public abstract class AbstractConfigMigrator {
          * @param path the path to remove
          * @return this builder
          */
+        @Nonnull
         public MigrationBuilder remove(String path) {
             config.set(path, null);
             return this;
@@ -118,6 +120,7 @@ public abstract class AbstractConfigMigrator {
          * @param operator the transformation to apply
          * @return this builder
          */
+        @Nonnull
         public MigrationBuilder transform(String path, UnaryOperator<Object> operator) {
             Object value = config.get(path);
             if (value != null) {
@@ -132,6 +135,7 @@ public abstract class AbstractConfigMigrator {
          * @param body the imperative operations to apply
          * @return this builder
          */
+        @Nonnull
         public MigrationBuilder custom(Consumer<YamlConfiguration> body) {
             body.accept(config);
             return this;
@@ -149,9 +153,10 @@ public abstract class AbstractConfigMigrator {
      * Behavior when the file does not exist. Default: nothing to migrate.
      *
      * @param file the path being migrated
+     * @param logger plugin logger for diagnostics; null skips logging
      * @return the migration outcome
      */
-    protected Result migrateMissing(@Nonnull Path file) {
+    protected Result migrateMissing(@Nonnull Path file, @Nullable Logger logger) {
         return Result.OK;
     }
 
@@ -161,10 +166,12 @@ public abstract class AbstractConfigMigrator {
      *
      * @param file the path being migrated
      * @param config the configuration loaded so far
+     * @param logger plugin logger used to report backup failures; null skips logging
      * @return the migration outcome
      */
-    protected Result onCorrupt(@Nonnull Path file, @Nonnull YamlConfiguration config) {
-        backup(file);
+    protected Result onCorrupt(
+            @Nonnull Path file, @Nonnull YamlConfiguration config, @Nullable Logger logger) {
+        backup(file, logger);
         return Result.FAILED;
     }
 
@@ -180,19 +187,24 @@ public abstract class AbstractConfigMigrator {
     public final Result migrate(@Nonnull Path file, @Nullable Logger logger) {
         String name = file.getFileName().toString();
         if (Files.notExists(file)) {
-            Result result = migrateMissing(file);
-            if (result == Result.FAILED) {
-                log(logger, Level.WARNING, name + " could not be prepared.");
+            try {
+                Result result = migrateMissing(file, logger);
+                if (result == Result.FAILED) {
+                    log(logger, Level.WARNING, name + " could not be prepared.");
+                }
+                return result;
+            } catch (RuntimeException ex) {
+                log(logger, Level.WARNING, name + " could not be prepared.", ex);
+                return Result.FAILED;
             }
-            return result;
         }
         YamlConfiguration config = new YamlConfiguration();
         try {
             config.load(file.toFile());
         } catch (IOException | InvalidConfigurationException | RuntimeException ex) {
-            onCorrupt(file, config);
-            log(logger, Level.WARNING, name + " could not be prepared.");
-            return Result.FAILED;
+            Result handled = onCorrupt(file, config, logger);
+            log(logger, Level.WARNING, name + " could not be prepared.", ex);
+            return handled;
         }
         int from = config.getInt("schema-version", 1);
         if (from > currentVersion()) {
@@ -221,13 +233,14 @@ public abstract class AbstractConfigMigrator {
                 v = step.toVersion();
             }
             config.set("schema-version", currentVersion());
-            save(file, config);
+            save(file, config, logger);
             return Result.OK;
         } catch (Exception ex) {
             log(
                     logger,
                     Level.SEVERE,
-                    name + " could not be prepared: Unable to save migrated configuration.");
+                    name + " could not be prepared: Unable to save migrated configuration.",
+                    ex);
             return Result.FAILED;
         }
     }
@@ -237,13 +250,32 @@ public abstract class AbstractConfigMigrator {
         if (logger != null) logger.log(level, message);
     }
 
+    // parser diagnostics can echo the source line, so only the failure type is logged
+    private static void log(
+            @Nullable Logger logger,
+            @Nonnull Level level,
+            @Nonnull String message,
+            @Nullable Throwable thrown) {
+        if (logger == null) return;
+        String detail = message;
+        if (thrown != null) {
+            detail += " (" + thrown.getClass().getSimpleName();
+            for (Throwable suppressed : thrown.getSuppressed()) {
+                detail += ", cleanup failed (" + suppressed.getClass().getSimpleName() + ")";
+            }
+            detail += ")";
+        }
+        logger.log(level, detail);
+    }
+
     /**
-     * Copies the file to the first free {@code <name>.corrupt-N} sibling; failures are ignored so
-     * the denial reason survives.
+     * Copies the file to the first free {@code <name>.corrupt-N} sibling.
      *
      * @param file the file to back up
+     * @param logger plugin logger used to report a backup failure; null skips logging
+     * @return whether the backup copy was written
      */
-    protected final void backup(@Nonnull Path file) {
+    protected final boolean backup(@Nonnull Path file, @Nullable Logger logger) {
         try {
             int index = 1;
             Path target;
@@ -251,7 +283,14 @@ public abstract class AbstractConfigMigrator {
                 target = file.resolveSibling(file.getFileName() + ".corrupt-" + index++);
             } while (Files.exists(target));
             Files.copy(file, target);
-        } catch (IOException | RuntimeException ignored) {
+            return true;
+        } catch (IOException | RuntimeException ex) {
+            log(
+                    logger,
+                    Level.WARNING,
+                    "Unable to back up " + file.getFileName() + "; leaving the file untouched",
+                    ex);
+            return false;
         }
     }
 
@@ -264,9 +303,26 @@ public abstract class AbstractConfigMigrator {
      */
     protected static void save(@Nonnull Path file, @Nonnull YamlConfiguration config)
             throws IOException {
+        save(file, config, null);
+    }
+
+    /**
+     * Atomically replaces a configuration file with the migrated contents; a temp cleanup failure
+     * after a successful move is only logged, and a cleanup failure on a failed save is attached as
+     * suppressed.
+     *
+     * @param file destination file
+     * @param config configuration to save
+     * @param logger plugin logger for cleanup diagnostics; null skips logging
+     * @throws IOException if the file cannot be saved or replaced
+     */
+    protected static void save(
+            @Nonnull Path file, @Nonnull YamlConfiguration config, @Nullable Logger logger)
+            throws IOException {
         Path temp =
                 Files.createTempFile(
                         file.toAbsolutePath().getParent(), "config-migration-", ".tmp");
+        Throwable failure = null;
         try {
             config.save(temp.toFile());
             Files.move(
@@ -274,8 +330,29 @@ public abstract class AbstractConfigMigrator {
                     file,
                     StandardCopyOption.ATOMIC_MOVE,
                     StandardCopyOption.REPLACE_EXISTING);
+        } catch (IOException ex) {
+            failure = ex;
+            throw ex;
+        } catch (RuntimeException | Error ex) {
+            failure = ex;
+            throw ex;
         } finally {
-            Files.deleteIfExists(temp);
+            try {
+                Files.deleteIfExists(temp);
+            } catch (IOException | RuntimeException | Error cleanup) {
+                if (failure != null) {
+                    failure.addSuppressed(cleanup);
+                } else {
+                    log(
+                            logger,
+                            Level.WARNING,
+                            "Migrated "
+                                    + file.getFileName()
+                                    + " but could not remove temp file "
+                                    + temp,
+                            cleanup);
+                }
+            }
         }
     }
 }

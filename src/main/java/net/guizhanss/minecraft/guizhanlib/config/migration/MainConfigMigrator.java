@@ -2,7 +2,9 @@ package net.guizhanss.minecraft.guizhanlib.config.migration;
 
 import java.io.IOException;
 import java.nio.file.Path;
+import java.util.logging.Logger;
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 import org.bukkit.configuration.file.YamlConfiguration;
 
 /** Migrates {@code config.yml}. */
@@ -47,16 +49,23 @@ public final class MainConfigMigrator extends AbstractConfigMigrator {
     }
 
     @Override
-    protected Result onCorrupt(@Nonnull Path file, @Nonnull YamlConfiguration config) {
-        backup(file);
+    protected Result onCorrupt(
+            @Nonnull Path file, @Nonnull YamlConfiguration config, @Nullable Logger logger) {
+        if (!backup(file, logger)) {
+            // without a readable backup, overwriting the corrupt file would lose data
+            return Result.FAILED;
+        }
         // recover with self update off so the next start does not hit the same state
         try {
             Object download = config.get("auto-update.download");
             config.set("auto-update", null);
             config.set("auto-update.enabled", false);
             config.set("auto-update.download", download != null ? download : true);
-            save(file, config);
-        } catch (IOException | RuntimeException ignored) {
+            save(file, config, logger);
+        } catch (IOException | RuntimeException ex) {
+            if (logger != null) {
+                logger.log(java.util.logging.Level.WARNING, "Unable to recover config.yml", ex);
+            }
         }
         return Result.FAILED;
     }

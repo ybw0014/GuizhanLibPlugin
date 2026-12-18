@@ -34,7 +34,8 @@ class UpdaterConfigMigratorTest {
         assertEquals(2, result.getInt("schema-version"));
         assertFalse(result.getBoolean("enabled"));
         assertTrue(result.getBoolean("projects.ybw0014-GuizhanLibPlugin-master.enabled"));
-        assertTrue(result.getBoolean("projects.ybw0014-GuizhanLibPlugin-master.download"));
+        // the v2 boolean was a check switch: no automatic downloads were ever granted
+        assertFalse(result.getBoolean("projects.ybw0014-GuizhanLibPlugin-master.download"));
         assertTrue(result.getBoolean("projects.a%2Eb-c-d.enabled"));
         assertFalse(result.contains("enable"));
         assertFalse(result.contains("v2"));

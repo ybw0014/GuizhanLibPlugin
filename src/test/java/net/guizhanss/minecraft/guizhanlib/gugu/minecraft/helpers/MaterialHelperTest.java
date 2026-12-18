@@ -1,6 +1,5 @@
 package net.guizhanss.minecraft.guizhanlib.gugu.minecraft.helpers;
 
-import java.util.logging.Level;
 import net.guizhanss.minecraft.guizhanlib.GuizhanLib;
 import org.bukkit.Material;
 import org.junit.jupiter.api.AfterAll;
@@ -25,14 +24,14 @@ public class MaterialHelperTest {
     @Test
     void testGetKey() {
         var key = MaterialHelper.getKey(Material.DIRT);
-        GuizhanLib.log(Level.INFO, "Translation key of Material dirt: " + key);
+        System.out.println("Translation key of Material dirt: " + key);
         Assertions.assertTrue(key.contains("dirt"));
     }
 
     @Test
     void testGetName() {
         var name = MaterialHelper.getName(Material.DIRT);
-        GuizhanLib.log(Level.INFO, "Name of Material dirt: " + name);
+        System.out.println("Name of Material dirt: " + name);
         Assertions.assertEquals("泥土", name);
     }
 }

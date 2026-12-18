@@ -2,7 +2,9 @@ package net.guizhanss.minecraft.guizhanlib.config.migration;
 
 import java.nio.file.Path;
 import java.util.List;
+import java.util.logging.Logger;
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 
@@ -23,16 +25,16 @@ public final class UpdaterConfigMigrator extends AbstractConfigMigrator {
     }
 
     @Override
-    protected Result migrateMissing(@Nonnull Path file) {
+    protected Result migrateMissing(@Nonnull Path file, @Nullable Logger logger) {
         YamlConfiguration config = new YamlConfiguration();
         try {
             config.set("enabled", true);
             config.set("download", true);
             config.set("schema-version", SCHEMA_VERSION);
-            save(file, config);
+            save(file, config, logger);
             return Result.OK;
         } catch (Exception ex) {
-            return Result.FAILED;
+            throw new IllegalStateException("Unable to create updater config", ex);
         }
     }
 
@@ -53,7 +55,8 @@ public final class UpdaterConfigMigrator extends AbstractConfigMigrator {
             if (value instanceof ConfigurationSection child) {
                 migrateRecords(updater, child, key);
             } else if (value instanceof Boolean enabled) {
-                put(updater, key, enabled, true);
+                // v2 booleans were check switches: migration grants checks, never downloads
+                put(updater, key, enabled, false);
             }
         }
     }

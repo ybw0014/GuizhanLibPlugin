@@ -15,7 +15,7 @@ import org.bukkit.ChatColor;
  * @see ChatColor
  */
 @SuppressWarnings({"ConstantConditions", "deprecation"})
-@Getter
+@Getter(onMethod_ = @Nonnull)
 @RequiredArgsConstructor
 public enum ChatColors {
     /** 天蓝色 */
@@ -96,6 +96,7 @@ public enum ChatColors {
      * @return 对应的枚举
      */
     @Nonnull
+    @SuppressWarnings("NullAway") // legacy contract: unknown enum values fall through to null
     public static ChatColors fromChatColor(@Nonnull ChatColor chatColor) {
         Preconditions.checkArgument(chatColor != null, "聊天颜色不能为空");
 
@@ -108,6 +109,7 @@ public enum ChatColors {
      * @return 中文名称
      */
     @Override
+    @Nonnull
     public String toString() {
         return this.getChinese();
     }
@@ -117,6 +119,7 @@ public enum ChatColors {
      *
      * @return 带颜色代码的颜色名
      */
+    @Nonnull
     public String toColoredString() {
         return this.getColor() + this.getChinese();
     }

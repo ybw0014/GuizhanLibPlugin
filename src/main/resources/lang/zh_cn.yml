@@ -1,0 +1,59 @@
+updater:
+  task:
+    start: "自动更新任务已启动。"
+    disabled-global: "自动更新已全局禁用。"
+    busy: "已有更新任务正在运行。"
+  check:
+    resolve-unavailable: "解析服务不可用：<red>%plugin%</red>。"
+    no-mapping: "没有对应的鬼斩资源站项目：<red>%plugin%</red>。"
+    project-missing: "未找到项目：<red>%plugin%</red>。"
+    channel-missing: "未找到渠道：<red>%plugin%</red>。"
+    info-incomplete: "无法确定 <red>%plugin%</red> 的最新版本。"
+  download:
+    checksum-missing: "缺少校验和：<red>%plugin%</red>。"
+    checksum-mismatch: "校验和不匹配：<red>%plugin%</red>。"
+    download-failed: "下载失败：<red>%plugin%</red>。"
+    publish-failed: "无法写入更新目录：<red>%plugin%</red>。"
+    record-stale: "更新期间注册已变更，未更新 <red>%plugin%</red>。"
+    external: "外部下载，请手动更新：<red>%plugin%</red>。"
+    download-io: "下载或校验出错：<red>%plugin%</red>。"
+  summary:
+    total: "已完成 %count% 个插件的更新检查。"
+    up-to-date: "已是最新版本：<green>%plugins%</green>。"
+    failed: "更新失败：<red>%plugins%</red>。"
+    updated: "已更新：<aqua>%plugins%</aqua>。"
+    has-update: "有可用更新：<yellow>%plugins%</yellow>。"
+    restart: "<gold>重启服务器以应用更新。</gold>"
+    hint-check: "使用 /guizhanlibplugin check <插件> 检查单个插件，或使用 /guizhanlibplugin check all。"
+    hint-download: "自动下载已禁用。使用 /guizhanlibplugin download <插件> 进行更新。"
+    view-errors: "详情见前文的错误信息。"
+  manual:
+    check: "<yellow>%plugin%</yellow> 有可用更新：%current% → %latest%。"
+    up-to-date: "<green>%plugin%</green> 已是最新版本。"
+    updated: "已更新 <aqua>%plugin%</aqua>。"
+    failed: "<red>%plugin%</red> 更新失败。"
+    external: "外部下载，请手动更新 <red>%plugin%</red>。"
+command:
+  scheduled: "更新任务已调度。"
+  help:
+    root: "插件更新管理。"
+    check: "检查插件更新。"
+    download: "下载插件更新。"
+    list: "列出已注册的更新策略。"
+    set: "设置更新策略开关。"
+  download:
+    failed: "%plugin% 更新失败。"
+  list:
+    global: "全局（启用：%enabled%，下载：%download%）"
+    record: "%plugin% [%key%]（启用：%enabled%，下载：%download%）"
+    empty: "没有配置自动更新的插件。"
+  set:
+    usage: "用法：/guizhanlibplugin set <enabled|download> <all|plugin> <true|false>"
+    invalid-value: "取值必须为 true 或 false。"
+    done: "已更新设置：%target%。"
+    save-failed: "无法保存配置。"
+  error:
+    not-initialized: "更新器尚未初始化。"
+    not-available: "更新器策略不可用。"
+    no-match: "没有匹配 '%target%' 的已注册更新器。"
+    schedule-failed: "无法调度更新任务。"

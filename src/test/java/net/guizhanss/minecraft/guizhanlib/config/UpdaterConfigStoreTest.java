@@ -1,6 +1,9 @@
 package net.guizhanss.minecraft.guizhanlib.config;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.papermc.paper.plugin.configuration.PluginMeta;
 import io.papermc.paper.plugin.lifecycle.event.LifecycleEventManager;
@@ -48,36 +51,81 @@ class UpdaterConfigStoreTest {
         assertTrue(store.seedCheckOnly("key", null));
         assertEquals(seeded, Files.readString(file));
         assertEquals(
-                new UpdaterConfigStore.Policy(true, false), store.snapshot().records().get("key"));
+                new UpdaterConfigStore.Policy(true, false),
+                store.snapshot().identities().get("key"));
         assertTrue(store.set(true, null, UpdaterConfigStore.Switch.ENABLED, false));
         assertFalse(store.snapshot().enabled());
         assertEquals(
-                new UpdaterConfigStore.Policy(true, false), store.snapshot().records().get("key"));
+                new UpdaterConfigStore.Policy(true, false),
+                store.snapshot().identities().get("key"));
         assertTrue(store.set(false, "key", UpdaterConfigStore.Switch.DOWNLOAD, true));
-        assertTrue(store.snapshot().records().get("key").download());
+        assertTrue(store.snapshot().identities().get("key").download());
     }
 
     @Test
-    void applyMappingTransfersOnce() throws Exception {
+    void seedSkipsIdentityWhenLegacyEntryExists() throws Exception {
         Path file = directory.resolve("updater.yml");
+        Files.writeString(
+                file,
+                "schema-version: 2\nenabled: true\ndownload: true\n"
+                        + "projects:\n  owner-repo-branch:\n    enabled: false\n    download: false\n");
         var store = open();
-        assertTrue(store.set(false, "old%2Dkey", UpdaterConfigStore.Switch.DOWNLOAD, true));
-        assertTrue(store.applyMapping("old%2Dkey", "slug1", "owner/repo:master"));
-        var snap = store.snapshot();
-        assertEquals(new UpdaterConfigStore.Policy(true, true), snap.records().get("slug1"));
-        assertFalse(snap.records().containsKey("old%2Dkey"));
-        assertTrue(Files.readString(file).contains("from builds owner/repo:master"));
-        // write once: a later mapping never rewrites the slug entry
-        assertTrue(store.set(false, "slug1", UpdaterConfigStore.Switch.ENABLED, false));
         String before = Files.readString(file);
-        assertTrue(store.applyMapping("old%2Dkey", "slug1", "other"));
+        assertTrue(store.seedCheckOnly("escaped-identity", List.of("owner-repo-branch"), null));
         assertEquals(before, Files.readString(file));
+        assertNull(store.snapshot().identities().get("escaped-identity"));
+    }
+
+    @Test
+    void setWithNullBaselineDoesNotAuthorizeDownload() throws Exception {
+        Path file = directory.resolve("updater.yml");
+        Files.writeString(
+                file,
+                "schema-version: 2\nenabled: true\ndownload: true\n"
+                        + "identities:\n  key:\n    enabled: false\n");
+        var store = open();
         assertEquals(
-                new UpdaterConfigStore.Policy(false, true),
-                store.snapshot().records().get("slug1"));
-        // a mapping without an existing legacy entry creates nothing
-        assertTrue(store.applyMapping("other", "slug2", "x"));
-        assertFalse(store.snapshot().records().containsKey("slug2"));
+                new UpdaterConfigStore.Policy(false, false),
+                store.snapshot().identities().get("key"));
+        assertTrue(store.set(false, "key", UpdaterConfigStore.Switch.ENABLED, true, null));
+        assertEquals(
+                new UpdaterConfigStore.Policy(true, false),
+                store.snapshot().identities().get("key"));
+    }
+
+    @Test
+    void setPreservesSiblingSwitchForNewOrPartialSections() throws Exception {
+        var store = open();
+        assertTrue(
+                store.set(
+                        false,
+                        "check-only",
+                        UpdaterConfigStore.Switch.ENABLED,
+                        true,
+                        new UpdaterConfigStore.Policy(true, false)));
+        assertEquals(
+                new UpdaterConfigStore.Policy(true, false),
+                store.snapshot().identities().get("check-only"));
+        Path file = directory.resolve("updater.yml");
+        Files.writeString(
+                file,
+                "schema-version: 2\nenabled: true\ndownload: true\n"
+                        + "projects:\n  partial:\n    enabled: false\n");
+        var partial = open();
+        // a missing download leaf defaults to false, matching the policy read from projects
+        assertEquals(
+                new UpdaterConfigStore.Policy(false, false),
+                partial.snapshot().records().get("partial"));
+        assertTrue(
+                partial.set(
+                        false,
+                        "partial",
+                        UpdaterConfigStore.Switch.DOWNLOAD,
+                        false,
+                        new UpdaterConfigStore.Policy(false, false)));
+        assertEquals(
+                new UpdaterConfigStore.Policy(false, false),
+                partial.snapshot().identities().get("partial"));
     }
 
     @Test
@@ -92,7 +140,6 @@ class UpdaterConfigStoreTest {
         assertTrue(ro.available());
         assertFalse(ro.set(true, null, UpdaterConfigStore.Switch.ENABLED, false));
         assertFalse(ro.seedCheckOnly("key2", null));
-        assertFalse(ro.applyMapping("key", "slug", "x"));
         assertEquals(
                 new UpdaterConfigStore.Policy(true, false), ro.snapshot().records().get("key"));
         assertEquals(content, Files.readString(file));
@@ -125,11 +172,33 @@ class UpdaterConfigStoreTest {
                     directory,
                     Set.of(PosixFilePermission.OWNER_READ, PosixFilePermission.OWNER_EXECUTE));
             assertFalse(store.set(true, null, UpdaterConfigStore.Switch.ENABLED, false));
-            assertSame(before, store.snapshot());
+            // the failed change is reverted to the last good state (re-read from disk)
+            assertEquals(before, store.snapshot());
             assertEquals(bytes, Files.readString(file));
         } finally {
             Files.setPosixFilePermissions(directory, permissions);
         }
+    }
+
+    @Test
+    void failedSaveDoesNotReviveChanges() throws Exception {
+        var store = open();
+        var permissions = Files.getPosixFilePermissions(directory);
+        try {
+            Files.setPosixFilePermissions(
+                    directory,
+                    Set.of(PosixFilePermission.OWNER_READ, PosixFilePermission.OWNER_EXECUTE));
+            assertFalse(store.set(true, null, UpdaterConfigStore.Switch.ENABLED, false));
+        } finally {
+            Files.setPosixFilePermissions(directory, permissions);
+        }
+        // a later unrelated successful write must not carry the failed change
+        assertTrue(store.set(false, "key2", UpdaterConfigStore.Switch.DOWNLOAD, false));
+        assertTrue(store.snapshot().enabled());
+        assertFalse(store.snapshot().identities().get("key2").download());
+        store.reload();
+        assertTrue(store.snapshot().enabled());
+        assertFalse(store.snapshot().identities().get("key2").download());
     }
 
     @Test

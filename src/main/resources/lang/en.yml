@@ -1,0 +1,59 @@
+updater:
+  task:
+    start: "Starting automatic update task."
+    disabled-global: "Automatic updates are disabled globally."
+    busy: "An update task is already running."
+  check:
+    resolve-unavailable: "Resolution service is unavailable: <red>%plugin%</red>."
+    no-mapping: "No corresponding Guizhan Resources project: <red>%plugin%</red>."
+    project-missing: "Project not found: <red>%plugin%</red>."
+    channel-missing: "Channel not found: <red>%plugin%</red>."
+    info-incomplete: "Could not determine the latest version of <red>%plugin%</red>."
+  download:
+    checksum-missing: "Checksum is missing: <red>%plugin%</red>."
+    checksum-mismatch: "Checksum does not match: <red>%plugin%</red>."
+    download-failed: "Download failed: <red>%plugin%</red>."
+    publish-failed: "Could not write to the update folder: <red>%plugin%</red>."
+    record-stale: "Registration changed during the update; <red>%plugin%</red> was not updated."
+    external: "External download; update manually: <red>%plugin%</red>."
+    download-io: "Download or verification error: <red>%plugin%</red>."
+  summary:
+    total: "Finished checking %count% plugins for updates."
+    up-to-date: "Up to date: <green>%plugins%</green>."
+    failed: "Failed: <red>%plugins%</red>."
+    updated: "Updated: <aqua>%plugins%</aqua>."
+    has-update: "Updates available: <yellow>%plugins%</yellow>."
+    restart: "<gold>Restart the server to apply updates.</gold>"
+    hint-check: "Use /guizhanlibplugin check <plugin> to check one plugin, or /guizhanlibplugin check all."
+    hint-download: "Automatic downloads are disabled. Use /guizhanlibplugin download <plugin> to update."
+    view-errors: "See earlier errors for details."
+  manual:
+    check: "An update is available for <yellow>%plugin%</yellow>: %current% → %latest%."
+    up-to-date: "<green>%plugin%</green> is up to date."
+    updated: "Updated <aqua>%plugin%</aqua>."
+    failed: "Update failed for <red>%plugin%</red>."
+    external: "Update <red>%plugin%</red> manually from the external download."
+command:
+  scheduled: "Update task scheduled."
+  help:
+    root: "Plugin update management."
+    check: "Check for updates."
+    download: "Download updates."
+    list: "List registered update policies."
+    set: "Set an update policy switch."
+  download:
+    failed: "Update failed for %plugin%."
+  list:
+    global: "global (enabled: %enabled%, download: %download%)"
+    record: "%plugin% [%key%] (enabled: %enabled%, download: %download%)"
+    empty: "No plugins are configured for updates."
+  set:
+    usage: "Usage: /guizhanlibplugin set <enabled|download> <all|plugin> <true|false>"
+    invalid-value: "The value must be true or false."
+    done: "Updated setting: %target%."
+    save-failed: "Could not save the configuration."
+  error:
+    not-initialized: "The updater is not initialized."
+    not-available: "The updater policy is not available."
+    no-match: "No registered updater matches '%target%'."
+    schedule-failed: "Could not schedule the update task."

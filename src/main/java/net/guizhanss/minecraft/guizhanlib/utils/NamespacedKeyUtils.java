@@ -1,11 +1,10 @@
 package net.guizhanss.minecraft.guizhanlib.utils;
 
+import java.util.Locale;
+import javax.annotation.Nonnull;
 import lombok.experimental.UtilityClass;
 import net.guizhanss.guizhanlib.common.utils.StringUtil;
 import org.bukkit.NamespacedKey;
-
-import javax.annotation.Nonnull;
-import java.util.Locale;
 
 /**
  * {@link NamespacedKey} utilities.

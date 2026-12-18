@@ -2,6 +2,8 @@ package net.guizhanss.minecraft.guizhanlib.config;
 
 import java.io.IOException;
 import java.nio.file.Path;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import javax.annotation.ParametersAreNonnullByDefault;
@@ -22,6 +24,7 @@ import org.bukkit.configuration.file.YamlConfiguration;
 public final class MainConfigStore extends AbstractConfigStore {
 
     private final Path file;
+    private final Logger logger;
     @Nullable private final YamlConfig config;
 
     /**
@@ -57,6 +60,7 @@ public final class MainConfigStore extends AbstractConfigStore {
             @Nonnull MainConfigMigrator migrator,
             @Nonnull AbstractConfigMigrator.Result status,
             @Nonnull Path file,
+            @Nonnull Logger logger,
             @Nullable YamlConfig config,
             boolean debugEnabled,
             @Nonnull String language,
@@ -64,6 +68,7 @@ public final class MainConfigStore extends AbstractConfigStore {
             boolean selfUpdateDownload) {
         super(migrator, status);
         this.file = file;
+        this.logger = logger;
         this.config = config;
         this.debugEnabled = debugEnabled;
         this.language = language;
@@ -84,7 +89,31 @@ public final class MainConfigStore extends AbstractConfigStore {
         var migrator = new MainConfigMigrator();
         var file = plugin.getDataFolder().toPath().resolve("config.yml");
         var status = migrator.migrate(file, plugin.getLogger());
+        return open(plugin, migrator, status, file);
+    }
+
+    /**
+     * Opens the store using an already completed migration, avoiding a second migration pass.
+     *
+     * @param plugin the plugin whose configuration is opened
+     * @param status the migration outcome decided during {@code load()}
+     * @return the opened configuration store
+     */
+    @Nonnull
+    public static MainConfigStore open(
+            GuizhanLib plugin, @Nonnull AbstractConfigMigrator.Result status) {
+        var file = plugin.getDataFolder().toPath().resolve("config.yml");
+        return open(plugin, new MainConfigMigrator(), status, file);
+    }
+
+    @Nonnull
+    private static MainConfigStore open(
+            @Nonnull GuizhanLib plugin,
+            @Nonnull MainConfigMigrator migrator,
+            @Nonnull AbstractConfigMigrator.Result status,
+            @Nonnull Path file) {
         YamlConfiguration source;
+        boolean readFailed = false;
         if (status == AbstractConfigMigrator.Result.OK) {
             source = new YamlConfig(plugin, "config.yml");
         } else {
@@ -92,14 +121,32 @@ public final class MainConfigStore extends AbstractConfigStore {
             var plain = new YamlConfiguration();
             try {
                 plain.load(file.toFile());
-            } catch (IOException | InvalidConfigurationException | RuntimeException ignored) {
+            } catch (IOException | InvalidConfigurationException | RuntimeException ex) {
+                readFailed = true;
+                plugin.getLogger()
+                        .log(
+                                Level.SEVERE,
+                                "Unable to load main configuration; using safe defaults",
+                                ex);
             }
             source = plain;
         }
+        boolean migrationFailed = status == AbstractConfigMigrator.Result.FAILED;
+        if (migrationFailed) {
+            plugin.getLogger()
+                    .warning(
+                            "Self update is disabled because main configuration migration failed.");
+        }
         boolean debugEnabled = source.getBoolean("debug", false);
         String language = source.getString("lang", "en");
-        boolean selfUpdateEnabled = source.getBoolean("auto-update.enabled", true);
-        boolean selfUpdateDownload = source.getBoolean("auto-update.download", true);
+        boolean selfUpdateEnabled =
+                readFailed || migrationFailed
+                        ? false
+                        : source.getBoolean("auto-update.enabled", true);
+        boolean selfUpdateDownload =
+                readFailed || migrationFailed
+                        ? false
+                        : source.getBoolean("auto-update.download", true);
         if (debugEnabled) {
             plugin.getLogger().info("Debug mode is enabled.");
             plugin.getLogger()
@@ -114,6 +161,7 @@ public final class MainConfigStore extends AbstractConfigStore {
                 migrator,
                 status,
                 file,
+                plugin.getLogger(),
                 source instanceof YamlConfig owned ? owned : null,
                 debugEnabled,
                 language,
@@ -127,21 +175,33 @@ public final class MainConfigStore extends AbstractConfigStore {
      */
     public synchronized void reload() {
         YamlConfiguration source;
+        boolean readFailed = false;
         if (config != null) {
-            config.reload();
-            source = config;
+            try {
+                config.reload();
+                source = config;
+            } catch (RuntimeException ex) {
+                readFailed = true;
+                logger.log(Level.SEVERE, "Unable to reload main configuration", ex);
+                source = config;
+            }
         } else {
             // never own a file the migrator did not bring to the current schema
             var plain = new YamlConfiguration();
             try {
                 plain.load(file.toFile());
-            } catch (IOException | InvalidConfigurationException | RuntimeException ignored) {
+            } catch (IOException | InvalidConfigurationException | RuntimeException ex) {
+                readFailed = true;
+                logger.log(Level.SEVERE, "Unable to reload main configuration", ex);
             }
             source = plain;
         }
-        debugEnabled = source.getBoolean("debug", false);
-        language = source.getString("lang", "en");
-        selfUpdateEnabled = source.getBoolean("auto-update.enabled", true);
-        selfUpdateDownload = source.getBoolean("auto-update.download", true);
+        boolean migrationFailed = getMigrationStatus() == AbstractConfigMigrator.Result.FAILED;
+        debugEnabled = !readFailed && source.getBoolean("debug", false);
+        language = readFailed ? "en" : source.getString("lang", "en");
+        selfUpdateEnabled =
+                !readFailed && !migrationFailed && source.getBoolean("auto-update.enabled", true);
+        selfUpdateDownload =
+                !readFailed && !migrationFailed && source.getBoolean("auto-update.download", true);
     }
 }
