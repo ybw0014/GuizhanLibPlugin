@@ -50,3 +50,5 @@ never a verification step.
   block, and verify comment persistence with a save-and-reload probe before reporting done.
 - Version lives only in `gradle.properties`; snapshot versions publish without tags, formal
   versions also tag `v<version>` and create a GitHub release.
+- The Guizhan resource site watches `master` and auto-builds every change; non-version-update
+  commits must end with `[ci skip]` in the commit message.

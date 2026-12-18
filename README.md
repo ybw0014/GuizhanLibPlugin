@@ -4,9 +4,7 @@
 
 ## 下载
 
-从构建站下载: [点击前往](https://builds.guizhanss.com/ybw0014/GuizhanLibPlugin/master)
-
-![构建状态](https://builds.guizhanss.com/api/badge/ybw0014/GuizhanLibPlugin/master/latest)
+[下载 GuizhanLibPlugin](https://resources.guizhanss.com/plugin/GuizhanLibPlugin)
 
 ## 如何使用
 
