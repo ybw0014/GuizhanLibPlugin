@@ -157,6 +157,11 @@ nexusPublishing {
     }
 }
 
+tasks.named("publish") {
+    dependsOn(tasks.named("publishToSonatype"))
+    dependsOn(tasks.named("closeAndReleaseSonatypeStagingRepository"))
+}
+
 configure<com.diffplug.gradle.spotless.SpotlessExtension> {
     java {
         forbidWildcardImports()
