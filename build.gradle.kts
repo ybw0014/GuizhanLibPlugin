@@ -36,7 +36,7 @@ dependencies {
     implementation("com.google.code.findbugs:jsr305:3.0.2")
     api("com.github.houbb:pinyin:0.4.0")
 
-    errorprone("com.google.errorprone:error_prone_core:2.50.0")
+    errorprone("com.google.errorprone:error_prone_core:2.54.0")
     errorprone("com.uber.nullaway:nullaway:0.13.6")
 
     compileOnlyAndTestImplementation("io.papermc.paper:paper-api:1.21.11-R0.1-SNAPSHOT")
