@@ -45,7 +45,7 @@ dependencies {
     // mockbukkit
     testImplementation("org.mockbukkit.mockbukkit:mockbukkit-v1.21:4.116.3")
     // junit
-    testImplementation(platform("org.junit:junit-bom:6.0.3"))
+    testImplementation(platform("org.junit:junit-bom:6.1.3"))
     testImplementation("org.junit.jupiter:junit-jupiter-api")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
     testRuntimeOnly("org.junit.jupiter:junit-jupiter-engine")
